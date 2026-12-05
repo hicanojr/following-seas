@@ -7,7 +7,8 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { anthropicUnavailableMessage } from "@/lib/anthropic";
+import Anthropic from "@anthropic-ai/sdk";
+import { anthropicUnavailableMessage, RATE_LIMIT_MESSAGE } from "@/lib/anthropic";
 import { assertAllowed } from "@/lib/gates";
 import type { JobRow, ProfileRow, ScoreResult } from "@/lib/jobs/types";
 import { isParsedResume, type ParsedResume } from "@/lib/resume/parsed";
@@ -63,13 +64,23 @@ export async function mapWithConcurrency<T, R>(
 ): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
+  let failed = false;
+  let failure: unknown;
   const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
-    while (next < items.length) {
+    while (next < items.length && !failed) {
       const index = next++;
-      results[index] = await fn(items[index], index);
+      try {
+        results[index] = await fn(items[index], index);
+      } catch (err) {
+        if (!failed) {
+          failed = true;
+          failure = err;
+        }
+      }
     }
   });
   await Promise.all(workers);
+  if (failed) throw failure;
   return results;
 }
 
@@ -203,6 +214,8 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
     failed: [],
   };
 
+  let fatalError: unknown;
+  let didFailFatally = false;
   try {
     await mapWithConcurrency(jobs, deps.concurrency ?? DEFAULT_CONCURRENCY, async (job) => {
       try {
@@ -221,6 +234,9 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         outcome.scored += 1;
         if (result.deal_breaker_hit) outcome.screenedOut += 1;
       } catch (err) {
+        if (err instanceof Anthropic.RateLimitError) {
+          throw new ScoringServiceError(RATE_LIMIT_MESSAGE, 429);
+        }
         // Out of credit or a rejected key fails every remaining job the same
         // way; stop the run with a clear answer instead of N identical failures.
         const unavailable = anthropicUnavailableMessage(err);
@@ -228,8 +244,25 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         outcome.failed.push({ jobId: job.id, error: err instanceof Error ? err.message : String(err) });
       }
     });
+  } catch (err) {
+    didFailFatally = true;
+    fatalError = err;
+    throw err;
   } finally {
-    const status = outcome.failed.length > 0 && outcome.scored === 0 && jobs.length > 0 ? "failed" : "succeeded";
+    const status =
+      didFailFatally || (outcome.failed.length > 0 && outcome.scored === 0 && jobs.length > 0)
+        ? "failed"
+        : "succeeded";
+    const fatalMessage =
+      fatalError instanceof Error ? fatalError.message : fatalError == null ? null : String(fatalError);
+    const log = () => console.log(`[service.ts] Scoring run ${runId} finished: status=${status}`, {
+      userId,
+      profileId,
+      jobs,
+      outcome: { scored: outcome.scored, screenedOut: outcome.screenedOut, prefiltered: outcome.prefiltered, awaitingEmbedding: outcome.awaitingEmbedding, failed: outcome.failed },
+      fatalMessage,
+    });
+    log();
     await supabase
       .from("agent_runs")
       .update({
@@ -241,7 +274,7 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
           awaitingEmbedding: outcome.awaitingEmbedding,
           failed: outcome.failed,
         },
-        error: outcome.failed.length ? `${outcome.failed.length} job(s) could not be scored` : null,
+        error: fatalMessage ?? (outcome.failed.length ? `${outcome.failed.length} job(s) could not be scored` : null),
         finished_at: new Date().toISOString(),
       })
       .eq("id", runId);
@@ -260,6 +293,7 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         failed: outcome.failed.length,
       },
     });
+    log();
   }
 
   return outcome;

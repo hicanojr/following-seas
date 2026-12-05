@@ -54,6 +54,22 @@ describe("mapWithConcurrency", () => {
     expect(out).toEqual([2, 4, 6, 8, 10, 12, 14]);
     expect(peak).toBeLessThanOrEqual(3);
   });
+
+  it("stops scheduling after a fatal error and waits for active work to finish", async () => {
+    const started: number[] = [];
+    let activeWorkFinished = false;
+    await expect(
+      mapWithConcurrency([1, 2, 3, 4], 2, async (n) => {
+        started.push(n);
+        if (n === 1) throw new Error("fatal");
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        activeWorkFinished = true;
+        return n;
+      }),
+    ).rejects.toThrow("fatal");
+    expect(started).toEqual([1, 2]);
+    expect(activeWorkFinished).toBe(true);
+  });
 });
 
 describe("scoreJobs", () => {
@@ -115,28 +131,41 @@ describe("scoreJobs", () => {
     expect((runUpdate?.payload as Record<string, unknown>).status).toBe("failed");
   });
 
-  it("aborts the run with a friendly 503 when Anthropic credits run out or the key is rejected", async () => {
+  it("aborts and logs a failed run for Anthropic credit, key, and rate-limit errors", async () => {
     const profile = makeProfile();
     const anthropicErrors = [
-      new Anthropic.APIError(
-        400,
-        {
-          type: "error",
-          error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." },
-        },
-        "400 credit balance is too low",
-        new Headers(),
-      ),
-      new Anthropic.AuthenticationError(401, {}, "401 invalid x-api-key", new Headers()),
+      {
+        error: new Anthropic.APIError(
+          400,
+          {
+            type: "error",
+            error: {
+              type: "invalid_request_error",
+              message: "Your credit balance is too low to access the Anthropic API.",
+            },
+          },
+          "400 credit balance is too low",
+          new Headers(),
+        ),
+        status: 503,
+      },
+      {
+        error: new Anthropic.AuthenticationError(401, {}, "401 invalid x-api-key", new Headers()),
+        status: 503,
+      },
+      {
+        error: new Anthropic.RateLimitError(429, {}, "429 rate limited", new Headers()),
+        status: 429,
+      },
     ];
-    for (const apiError of anthropicErrors) {
-      const { supabase } = fakeSupabase({
+    for (const { error, status } of anthropicErrors) {
+      const { supabase, calls } = fakeSupabase({
         profiles: [profile],
         career_facts: [],
         scores: [],
         jobs: [makeJob({ id: "a" }), makeJob({ id: "b" })],
       });
-      const create = vi.fn().mockRejectedValue(apiError);
+      const create = vi.fn().mockRejectedValue(error);
       await expect(
         scoreJobs(
           { userId: profile.user_id, profileId: profile.id },
@@ -144,8 +173,13 @@ describe("scoreJobs", () => {
         ),
       ).rejects.toMatchObject({
         name: "ScoringServiceError",
-        status: 503,
+        status,
         message: expect.stringContaining("AI is temporarily unavailable"),
+      });
+      const runUpdate = calls.find((call) => call.table === "agent_runs" && call.op === "update");
+      expect(runUpdate?.payload).toMatchObject({
+        status: "failed",
+        error: expect.stringContaining("AI is temporarily unavailable"),
       });
     }
   });
