@@ -7,6 +7,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isCreditBalanceError, OUT_OF_CREDIT_MESSAGE } from "@/lib/anthropic";
 import { assertAllowed } from "@/lib/gates";
 import type { JobRow, ProfileRow, ScoreResult } from "@/lib/jobs/types";
 import { isParsedResume, type ParsedResume } from "@/lib/resume/parsed";
@@ -220,6 +221,9 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         outcome.scored += 1;
         if (result.deal_breaker_hit) outcome.screenedOut += 1;
       } catch (err) {
+        // Out of credit fails every remaining job the same way; stop the run
+        // with a clear 503 instead of a page of identical per-job failures.
+        if (isCreditBalanceError(err)) throw new ScoringServiceError(OUT_OF_CREDIT_MESSAGE, 503);
         outcome.failed.push({ jobId: job.id, error: err instanceof Error ? err.message : String(err) });
       }
     });

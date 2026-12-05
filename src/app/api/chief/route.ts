@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isCreditBalanceError, OUT_OF_CREDIT_MESSAGE } from "@/lib/anthropic";
 import { runChief } from "@/lib/chief/agent";
 import { chiefModel, createChiefClient, isChiefConfigured } from "@/lib/chief/client";
 import { appendMessage, loadConversation } from "@/lib/chief/history";
@@ -78,6 +79,9 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ conversationId, ...result });
   } catch (err) {
+    if (isCreditBalanceError(err)) {
+      return jsonError(503, "ai_unavailable", OUT_OF_CREDIT_MESSAGE);
+    }
     if (err instanceof Anthropic.RateLimitError) {
       return jsonError(429, "rate_limited", "The Chief is busy right now. Try again in a minute.");
     }

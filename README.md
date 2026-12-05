@@ -60,7 +60,7 @@ Without the Supabase variables the app still builds and runs, but every page sen
 
 ### 5. Run locally
 
-Requires Node 22.
+Requires Node 24.
 
 ```bash
 npm install

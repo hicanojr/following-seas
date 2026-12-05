@@ -15,6 +15,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { assertAllowed } from "@/lib/gates";
 import { isJobSpySource } from "@/lib/jobs/types";
+import { isRetryableNetworkError, withRetries, type RetryOptions } from "@/lib/retry";
 import type { SearchDeps, SearchEnv, SearchSummary } from "@/lib/search/service";
 import type { ScoreJobsDeps, ScoreJobsInput, ScoreJobsOutcome } from "@/lib/scoring/service";
 import { MAX_JOBS_PER_RUN } from "@/lib/scoring/service";
@@ -301,9 +302,18 @@ export async function runDailyForUser(userId: string, deps: DailyRunDeps): Promi
 /**
  * People with at least one active profile. Reads only user ids; each person's
  * run then filters by their own id.
+ *
+ * A dropped connection here ("fetch failed") used to fail the whole scheduled
+ * run, so transient network errors are retried. The underlying PostgREST error
+ * is kept as `cause` so logs show why it really failed.
  */
-export async function usersWithActiveProfiles(supabase: SupabaseClient): Promise<string[]> {
-  const { data, error } = await supabase.from("profiles").select("user_id").is("deleted_at", null).limit(10000);
-  if (error) throw new Error(`Could not list users: ${error.message}`);
-  return [...new Set((data ?? []).map((r: { user_id: string }) => r.user_id))].sort();
+export async function usersWithActiveProfiles(supabase: SupabaseClient, retry: RetryOptions = {}): Promise<string[]> {
+  return withRetries(
+    async () => {
+      const { data, error } = await supabase.from("profiles").select("user_id").is("deleted_at", null).limit(10000);
+      if (error) throw new Error(`Could not list users: ${error.message}`, { cause: error });
+      return [...new Set((data ?? []).map((r: { user_id: string }) => r.user_id))].sort();
+    },
+    { shouldRetry: isRetryableNetworkError, ...retry },
+  );
 }

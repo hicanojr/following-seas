@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isCreditBalanceError, OUT_OF_CREDIT_MESSAGE } from "@/lib/anthropic";
 import { GateError } from "@/lib/gates";
 import { createScoringClient, isScoringConfigured, scoringModel } from "@/lib/scoring/client";
 import { ScoringServiceError, scoreJobs } from "@/lib/scoring/service";
@@ -55,6 +56,10 @@ export async function POST(request: Request) {
     }
     if (err instanceof GateError) {
       return NextResponse.json({ error: err.message }, { status: 403 });
+    }
+    // The service already converts this; keep the net in case a future path throws it raw.
+    if (isCreditBalanceError(err)) {
+      return NextResponse.json({ error: OUT_OF_CREDIT_MESSAGE }, { status: 503 });
     }
     console.error("Scoring failed", err);
     return NextResponse.json({ error: "Scoring failed. Try again shortly." }, { status: 500 });
