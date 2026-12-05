@@ -7,6 +7,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { anthropicUnavailableMessage } from "@/lib/anthropic";
 import { assertAllowed } from "@/lib/gates";
 import type { JobRow, ProfileRow, ScoreResult } from "@/lib/jobs/types";
 import { isParsedResume, type ParsedResume } from "@/lib/resume/parsed";
@@ -220,6 +221,10 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         outcome.scored += 1;
         if (result.deal_breaker_hit) outcome.screenedOut += 1;
       } catch (err) {
+        // Out of credit or a rejected key fails every remaining job the same
+        // way; stop the run with a clear answer instead of N identical failures.
+        const unavailable = anthropicUnavailableMessage(err);
+        if (unavailable) throw new ScoringServiceError(unavailable, 503);
         outcome.failed.push({ jobId: job.id, error: err instanceof Error ? err.message : String(err) });
       }
     });

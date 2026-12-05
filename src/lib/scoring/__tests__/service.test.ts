@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ScoringClient } from "../model";
@@ -112,6 +113,41 @@ describe("scoreJobs", () => {
     expect(outcome.failed.map((f) => f.jobId).sort()).toEqual(["a", "b"]);
     const runUpdate = calls.find((c) => c.table === "agent_runs" && c.op === "update");
     expect((runUpdate?.payload as Record<string, unknown>).status).toBe("failed");
+  });
+
+  it("aborts the run with a friendly 503 when Anthropic credits run out or the key is rejected", async () => {
+    const profile = makeProfile();
+    const anthropicErrors = [
+      new Anthropic.APIError(
+        400,
+        {
+          type: "error",
+          error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." },
+        },
+        "400 credit balance is too low",
+        new Headers(),
+      ),
+      new Anthropic.AuthenticationError(401, {}, "401 invalid x-api-key", new Headers()),
+    ];
+    for (const apiError of anthropicErrors) {
+      const { supabase } = fakeSupabase({
+        profiles: [profile],
+        career_facts: [],
+        scores: [],
+        jobs: [makeJob({ id: "a" }), makeJob({ id: "b" })],
+      });
+      const create = vi.fn().mockRejectedValue(apiError);
+      await expect(
+        scoreJobs(
+          { userId: profile.user_id, profileId: profile.id },
+          { supabase, client: { messages: { create } } as unknown as ScoringClient },
+        ),
+      ).rejects.toMatchObject({
+        name: "ScoringServiceError",
+        status: 503,
+        message: expect.stringContaining("AI is temporarily unavailable"),
+      });
+    }
   });
 
   it("returns 404 for a missing profile", async () => {

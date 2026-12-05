@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { anthropicUnavailableMessage, RATE_LIMIT_MESSAGE } from "@/lib/anthropic";
 import { runChief } from "@/lib/chief/agent";
 import { chiefModel, createChiefClient, isChiefConfigured } from "@/lib/chief/client";
 import { appendMessage, loadConversation } from "@/lib/chief/history";
@@ -78,11 +79,12 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ conversationId, ...result });
   } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) {
-      return jsonError(429, "rate_limited", "The Chief is busy right now. Try again in a minute.");
+    const unavailable = anthropicUnavailableMessage(err);
+    if (unavailable) {
+      return jsonError(503, "ai_unavailable", unavailable);
     }
-    if (err instanceof Anthropic.AuthenticationError) {
-      return jsonError(503, "missing_config", "The Chief's API key was rejected. Check ANTHROPIC_API_KEY.");
+    if (err instanceof Anthropic.RateLimitError) {
+      return jsonError(429, "rate_limited", RATE_LIMIT_MESSAGE);
     }
     if (err instanceof Anthropic.APIError) {
       console.error("chief model error", err.status, err.message);
