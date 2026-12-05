@@ -7,6 +7,9 @@
 | T-03 | Update stale README/CLAUDE.md roadmap (says Phase 0; Phases 0-4 are merged) | Cline | done | 2026-11-18 |
 | T-04 | Phase 5 / Writer: cover letter and note drafts for the person to review and send | Cline | done | 2026-11-19 |
 | T-05 | Create DEPLOY_CHECKLIST.md (deploy-checklist rule) | Cline | done | 2026-11-18 |
+| T-06 | Pin Node to 24.x in package.json engines (Vercel built on Node 26) | Cline | done | 2026-12-04 |
+| T-07 | Friendly "AI temporarily unavailable" for Anthropic errors (no credits / 401 / 429) in /api/score and /api/chief | Cline | claimed | 2026-12-04 |
+| T-08 | Fix daily cron "could not list users: fetch failed" | Cline | claimed | 2026-12-04 |
 
 ## Notes
 - All Phases 0-4 (Foundation, Data sources, Search/scoring, Shortlist/tracker, Chief of Staff) are merged to `main` per git history.
