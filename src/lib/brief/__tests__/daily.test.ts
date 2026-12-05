@@ -6,6 +6,7 @@ import {
   planDailySearches,
   runDailyForUser,
   startOfUtcDay,
+  usersWithActiveProfiles,
   type DailyRunDeps,
   type PlannableQuery,
 } from "../daily";
@@ -197,5 +198,25 @@ describe("runDailyForUser", () => {
     );
     expect(r.searches).toEqual([{ queryId: "li", ok: false, error: expect.stringMatching(/forbidden/) }]);
     expect(r.briefSaved).toBe(true);
+  });
+});
+
+describe("usersWithActiveProfiles", () => {
+  it("retries a transient fetch failure, then returns sorted unique user ids", async () => {
+    let failuresLeft = 2;
+    const { client } = fakeSupabase(() =>
+      failuresLeft-- > 0
+        ? { error: { message: "fetch failed" } }
+        : { data: [{ user_id: "u2" }, { user_id: "u1" }, { user_id: "u2" }] },
+    );
+    await expect(usersWithActiveProfiles(client, { sleep: async () => {} })).resolves.toEqual(["u1", "u2"]);
+  });
+
+  it("does not retry a permanent error", async () => {
+    const { client, log } = fakeSupabase(() => ({ error: { message: "permission denied for table profiles" } }));
+    await expect(usersWithActiveProfiles(client, { sleep: async () => {} })).rejects.toThrow(
+      "Could not list users: permission denied for table profiles",
+    );
+    expect(log).toHaveLength(1);
   });
 });
