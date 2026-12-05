@@ -1,0 +1,366 @@
+name: AI review
+
+# Automatic, issues-only PR review. Uses GitHub Copilot through
+# actions/ai-inference@v3 and the built-in GITHUB_TOKEN. GitHub Models
+# was retired on 2026-07-30, so this workflow does not call that API
+# and does not use the old models: read permission.
+# See https://docs.github.com/en/github-models
+# and https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli-in-actions
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+permissions:
+  contents: read
+  pull-requests: write
+  copilot-requests: write
+
+concurrency:
+  group: ai-review-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review pull request
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      copilot-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Collect pull request diff
+        id: diff
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          python3 << 'PY'
+          import os
+          import subprocess
+          import sys
+
+          max_chars = 60_000
+          pr_number = os.environ["PR_NUMBER"]
+          pr_title = os.environ.get("PR_TITLE", "")
+          temp = os.environ["RUNNER_TEMP"]
+          system_path = os.path.join(temp, "ai-review-system.txt")
+          prompt_path = os.path.join(temp, "ai-review-prompt.txt")
+
+          system = (
+              "You are a senior code reviewer. Flag ONLY real, actionable issues "
+              "that need changes: bugs, security problems, broken behavior, or "
+              "significant performance problems.\n\n"
+              "Do not mention style, formatting, naming preferences, missing tests "
+              "unless they cause a real bug, praise, summaries, or other commentary.\n\n"
+              "If there are no actionable issues, reply with exactly this single line "
+              "and nothing else:\n"
+              "✅ AI review: clean, nothing needs changes.\n\n"
+              "If there are actionable issues, start with this exact first line:\n"
+              "⚠️ AI review: N item(s) need attention\n"
+              "Replace N with the integer count. Then list each issue briefly, one "
+              "bullet per issue, with file path and line number. No extra preamble "
+              "or closing remarks.\n"
+          )
+          with open(system_path, "w", encoding="utf-8") as fh:
+              fh.write(system)
+
+          result = subprocess.run(
+              ["gh", "pr", "diff", pr_number],
+              capture_output=True,
+              text=True,
+          )
+          if result.returncode != 0:
+              sys.stderr.write(result.stderr or "gh pr diff failed\n")
+              sys.exit(1)
+
+          diff = result.stdout or ""
+          truncated = len(diff) > max_chars
+          if truncated:
+              diff = diff[:max_chars]
+              note = (
+                  f"The diff was truncated to {max_chars} characters for the review.\n"
+              )
+          else:
+              note = ""
+
+          if not diff.strip():
+              prompt = (
+                  f"Review pull request #{pr_number}: {pr_title}\n\n"
+                  "The pull request diff is empty.\n"
+              )
+          else:
+              prompt = (
+                  f"Review pull request #{pr_number}: {pr_title}\n\n"
+                  f"{note}"
+                  "Pull request diff:\n"
+                  "```diff\n"
+                  f"{diff}\n"
+                  "```\n"
+                  "The first line of your reply must be exactly one of the two "
+                  "forms from the system instructions. Do not use a table, and "
+                  "do not add a numbered menu of follow-up actions.\n"
+              )
+          with open(prompt_path, "w", encoding="utf-8") as fh:
+              fh.write(prompt)
+          print(
+              f"Wrote prompts under {temp} "
+              f"(diff characters used: {len(diff)}, truncated={truncated})"
+          )
+          output_path = os.environ.get("GITHUB_OUTPUT", "")
+          if output_path:
+              with open(output_path, "a", encoding="utf-8") as fh:
+                  fh.write(f"truncated={'true' if truncated else 'false'}\n")
+          PY
+
+      - name: Setup Node.js
+        if: steps.diff.outcome == 'success'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Copilot CLI
+        if: steps.diff.outcome == 'success'
+        run: npm install -g @github/copilot
+
+      - name: Run AI review
+        id: inference
+        if: steps.diff.outcome == 'success'
+        continue-on-error: true
+        uses: actions/ai-inference@2c43c91ae16266ca159d311430343c67a5ffa222 # v3
+        with:
+          prompt-file: ${{ runner.temp }}/ai-review-prompt.txt
+          system-prompt-file: ${{ runner.temp }}/ai-review-system.txt
+          model: auto
+          token: ${{ github.token }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Post or update sticky review comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          DIFF_OUTCOME: ${{ steps.diff.outcome }}
+          INFERENCE_OUTCOME: ${{ steps.inference.outcome }}
+          RESPONSE_FILE: ${{ steps.inference.outputs.response-file }}
+          DIFF_TRUNCATED: ${{ steps.diff.outputs.truncated }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 << 'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          MARKER = "<!-- ai-review-sticky -->"
+          CLEAN_LINE = "✅ AI review: clean, nothing needs changes."
+          # Copilot CLI still appends this menu to stdout when -s is set.
+          FOLLOWUP_LINES = {
+              "fix highest severity issues",
+              "fix all issues",
+              "commit a summary of findings",
+          }
+          FAIL_MODEL = (
+              "AI review did not run: the model call failed or hit a rate limit. "
+              "This does not block the PR."
+          )
+          FAIL_DIFF = (
+              "AI review did not run: could not read the pull request diff. "
+              "This does not block the PR."
+          )
+
+          def gh_api(method, path, data=None):
+              args = ["gh", "api", "-X", method, path]
+              if data is not None:
+                  args.extend(["--input", "-"])
+              result = subprocess.run(
+                  args,
+                  capture_output=True,
+                  text=True,
+                  input=None if data is None else json.dumps(data),
+              )
+              return result
+
+          def fail_open(message):
+              print(message, file=sys.stderr)
+              sys.exit(0)
+
+          def strip_cli_followups(text):
+              lines = text.splitlines()
+              while lines and not lines[-1].strip():
+                  lines.pop()
+              while lines:
+                  match = re.match(r"^\d+\.\s+(.*)$", lines[-1].strip())
+                  if match is None:
+                      break
+                  if match.group(1).strip().lower() not in FOLLOWUP_LINES:
+                      break
+                  lines.pop()
+                  while lines and not lines[-1].strip():
+                      lines.pop()
+              return "\n".join(lines).strip()
+
+          def shape_review(text):
+              """Force the sticky-comment contract if the model drifts."""
+              text = strip_cli_followups(text)
+              if not text:
+                  return ""
+              first = text.splitlines()[0].strip()
+              if first.startswith("✅ AI review: clean") or first.startswith("⚠️ AI review:"):
+                  return text
+
+              rows = [
+                  line
+                  for line in text.splitlines()
+                  if re.match(r"^\|\s*\d+\s*\|", line.strip())
+              ]
+              if rows:
+                  bullets = []
+                  for row in rows:
+                      cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
+                      if len(cells) >= 5:
+                          file_cell = cells[2].strip().strip("`")
+                          bullets.append(f"- `{file_cell}` line {cells[3]}: {cells[4]}")
+                      else:
+                          bullets.append("- " + " | ".join(cells))
+                  count = len(bullets)
+                  return f"⚠️ AI review: {count} item(s) need attention\n" + "\n".join(bullets)
+
+              bullet_lines = [
+                  line for line in text.splitlines() if re.match(r"^[-*]\s+\S", line.strip())
+              ]
+              if bullet_lines:
+                  count = len(bullet_lines)
+                  return (
+                      f"⚠️ AI review: {count} item(s) need attention\n"
+                      + "\n".join(line.strip() for line in bullet_lines)
+                  )
+
+              # Only a review with no located findings can collapse to clean.
+              # A phrase such as "no actionable issues in file A" must not
+              # discard a later finding that names a file or line.
+              lowered = text.lower()
+              has_location = bool(
+                  re.search(
+                      r"\bline\s+\d+|[\w./-]+\.(?:yml|yaml|py|ts|tsx|js|swift|kt)\b",
+                      text,
+                      re.IGNORECASE,
+                  )
+              )
+              if not has_location and re.search(
+                  r"nothing needs changes|no actionable issues|no actionable issue",
+                  lowered,
+              ):
+                  return CLEAN_LINE
+              return f"⚠️ AI review: 1 item(s) need attention\n{text}"
+
+          def note_truncation(text):
+              note = (
+                  "- Diff was truncated to 60000 characters, so this review "
+                  "does not cover the rest of the pull request."
+              )
+              if text.startswith("✅ AI review: clean"):
+                  return "⚠️ AI review: 1 item(s) need attention\n" + note
+              match = re.match(r"⚠️ AI review: (\d+) item\(s\) need attention\n?", text)
+              if not match:
+                  return f"⚠️ AI review: 1 item(s) need attention\n{note}\n{text}"
+              count = int(match.group(1)) + 1
+              rest = text[match.end():].strip()
+              body = f"⚠️ AI review: {count} item(s) need attention\n{note}"
+              if rest:
+                  body = f"{body}\n{rest}"
+              return body
+
+          try:
+              pr_number = os.environ["PR_NUMBER"]
+              repo = os.environ["GITHUB_REPOSITORY"]
+              diff_outcome = os.environ.get("DIFF_OUTCOME", "")
+              inference_outcome = os.environ.get("INFERENCE_OUTCOME", "")
+              response_file = os.environ.get("RESPONSE_FILE", "")
+
+              review_text = ""
+              if (
+                  diff_outcome == "success"
+                  and inference_outcome == "success"
+                  and response_file
+              ):
+                  path = pathlib.Path(response_file)
+                  if path.is_file():
+                      review_text = shape_review(
+                          path.read_text(encoding="utf-8").strip()
+                      )
+                      if review_text and os.environ.get("DIFF_TRUNCATED") == "true":
+                          review_text = note_truncation(review_text)
+
+              if review_text:
+                  body = f"{MARKER}\n{review_text}\n"
+              elif diff_outcome != "success":
+                  body = f"{MARKER}\n{FAIL_DIFF}\n"
+              else:
+                  body = f"{MARKER}\n{FAIL_MODEL}\n"
+
+              comments = []
+              page = 1
+              while True:
+                  result = gh_api(
+                      "GET",
+                      f"repos/{repo}/issues/{pr_number}/comments?per_page=100&page={page}",
+                  )
+                  if result.returncode != 0:
+                      fail_open(result.stderr or "Failed to list PR comments")
+                  batch = json.loads(result.stdout or "[]")
+                  if not batch:
+                      break
+                  comments.extend(batch)
+                  if len(batch) < 100:
+                      break
+                  page += 1
+
+              existing_id = None
+              for comment in comments:
+                  user = (comment.get("user") or {}).get("login", "")
+                  text = comment.get("body") or ""
+                  if MARKER in text and user == "github-actions[bot]":
+                      existing_id = comment.get("id")
+                      break
+
+              if existing_id is not None:
+                  result = gh_api(
+                      "PATCH",
+                      f"repos/{repo}/issues/comments/{existing_id}",
+                      {"body": body},
+                  )
+              else:
+                  result = gh_api(
+                      "POST",
+                      f"repos/{repo}/issues/{pr_number}/comments",
+                      {"body": body},
+                  )
+              if result.returncode != 0:
+                  fail_open(result.stderr or "Failed to post review comment")
+              payload = json.loads(result.stdout or "{}")
+              print(payload.get("html_url", "Review comment posted."))
+          except Exception as exc:  # noqa: BLE001 — never block the PR
+              fail_open(f"Review comment step failed open: {exc}")
+          PY
