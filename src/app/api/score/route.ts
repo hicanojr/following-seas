@@ -1,5 +1,7 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { anthropicUnavailableMessage, RATE_LIMIT_MESSAGE } from "@/lib/anthropic";
 import { GateError } from "@/lib/gates";
 import { createScoringClient, isScoringConfigured, scoringModel } from "@/lib/scoring/client";
 import { ScoringServiceError, scoreJobs } from "@/lib/scoring/service";
@@ -55,6 +57,14 @@ export async function POST(request: Request) {
     }
     if (err instanceof GateError) {
       return NextResponse.json({ error: err.message }, { status: 403 });
+    }
+    // The service already converts these; keep the net for any future raw throw.
+    const unavailable = anthropicUnavailableMessage(err);
+    if (unavailable) {
+      return NextResponse.json({ error: unavailable }, { status: 503 });
+    }
+    if (err instanceof Anthropic.RateLimitError) {
+      return NextResponse.json({ error: RATE_LIMIT_MESSAGE }, { status: 429 });
     }
     console.error("Scoring failed", err);
     return NextResponse.json({ error: "Scoring failed. Try again shortly." }, { status: 500 });
