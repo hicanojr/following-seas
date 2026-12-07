@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ScoringClient } from "../model";
@@ -52,6 +53,22 @@ describe("mapWithConcurrency", () => {
     });
     expect(out).toEqual([2, 4, 6, 8, 10, 12, 14]);
     expect(peak).toBeLessThanOrEqual(3);
+  });
+
+  it("stops scheduling after a fatal error and waits for active work to finish", async () => {
+    const started: number[] = [];
+    let activeWorkFinished = false;
+    await expect(
+      mapWithConcurrency([1, 2, 3, 4], 2, async (n) => {
+        started.push(n);
+        if (n === 1) throw new Error("fatal");
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        activeWorkFinished = true;
+        return n;
+      }),
+    ).rejects.toThrow("fatal");
+    expect(started).toEqual([1, 2]);
+    expect(activeWorkFinished).toBe(true);
   });
 });
 
@@ -112,6 +129,116 @@ describe("scoreJobs", () => {
     expect(outcome.failed.map((f) => f.jobId).sort()).toEqual(["a", "b"]);
     const runUpdate = calls.find((c) => c.table === "agent_runs" && c.op === "update");
     expect((runUpdate?.payload as Record<string, unknown>).status).toBe("failed");
+  });
+
+  it("aborts and logs a failed run for Anthropic credit, key, and rate-limit errors", async () => {
+    const profile = makeProfile();
+    const anthropicErrors = [
+      {
+        error: new Anthropic.APIError(
+          400,
+          {
+            type: "error",
+            error: {
+              type: "invalid_request_error",
+              message: "Your credit balance is too low to access the Anthropic API.",
+            },
+          },
+          "400 credit balance is too low",
+          new Headers(),
+        ),
+        status: 503,
+      },
+      {
+        error: new Anthropic.AuthenticationError(401, {}, "401 invalid x-api-key", new Headers()),
+        status: 503,
+      },
+      {
+        error: new Anthropic.RateLimitError(429, {}, "429 rate limited", new Headers()),
+        status: 429,
+      },
+    ];
+    for (const { error, status } of anthropicErrors) {
+      const { supabase, calls } = fakeSupabase({
+        profiles: [profile],
+        career_facts: [],
+        scores: [],
+        jobs: [makeJob({ id: "a" }), makeJob({ id: "b" })],
+      });
+      const create = vi.fn().mockRejectedValue(error);
+      await expect(
+        scoreJobs(
+          { userId: profile.user_id, profileId: profile.id },
+          { supabase, client: { messages: { create } } as unknown as ScoringClient },
+        ),
+      ).rejects.toMatchObject({
+        name: "ScoringServiceError",
+        status,
+        message: expect.stringContaining("AI is temporarily unavailable"),
+      });
+      const runUpdate = calls.find((call) => call.table === "agent_runs" && call.op === "update");
+      expect(runUpdate?.payload).toMatchObject({
+        status: "failed",
+        error: expect.stringContaining("AI is temporarily unavailable"),
+      });
+    }
+  });
+
+  it("does not upsert scores for in-flight or remaining jobs after a fatal abort", async () => {
+    const profile = makeProfile();
+    const fatalErrors = [
+      new Anthropic.APIError(
+        400,
+        {
+          type: "error",
+          error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." },
+        },
+        "400 credit balance is too low",
+        new Headers(),
+      ),
+      new Anthropic.AuthenticationError(401, {}, "401 invalid x-api-key", new Headers()),
+      new Anthropic.RateLimitError(429, {}, "429 rate limited", new Headers()),
+    ];
+    for (const fatal of fatalErrors) {
+      const { supabase, calls } = fakeSupabase({
+        profiles: [profile],
+        career_facts: [],
+        scores: [],
+        jobs: [makeJob({ id: "a", title: "Failing role" }), makeJob({ id: "b", title: "Slow role" })],
+      });
+      // Job a fails fast with the fatal error; job b is still in flight and
+      // resolves after the abort, so it must not write its score.
+      let call = 0;
+      const create = vi.fn().mockImplementation(
+        () =>
+          new Promise((resolve, reject) => {
+            const n = (call += 1);
+            setTimeout(() => {
+              if (n === 1) {
+                reject(fatal);
+              } else {
+                resolve({
+                  stop_reason: "end_turn",
+                  content: [
+                    {
+                      type: "text",
+                      text: JSON.stringify({ fit: 7, reason: "Good match.", requirements_met: [], gaps: [], must_haves_met: [] }),
+                    },
+                  ],
+                });
+              }
+            }, n === 1 ? 0 : 25);
+          }),
+      );
+      await expect(
+        scoreJobs(
+          { userId: profile.user_id, profileId: profile.id },
+          { supabase, client: { messages: { create } } as unknown as ScoringClient },
+        ),
+      ).rejects.toMatchObject({ name: "ScoringServiceError" });
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(calls.filter((c) => c.table === "scores" && c.op === "upsert")).toHaveLength(0);
+    }
   });
 
   it("returns 404 for a missing profile", async () => {
