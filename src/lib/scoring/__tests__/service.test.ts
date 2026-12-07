@@ -184,6 +184,63 @@ describe("scoreJobs", () => {
     }
   });
 
+  it("does not upsert scores for in-flight or remaining jobs after a fatal abort", async () => {
+    const profile = makeProfile();
+    const fatalErrors = [
+      new Anthropic.APIError(
+        400,
+        {
+          type: "error",
+          error: { type: "invalid_request_error", message: "Your credit balance is too low to access the Anthropic API." },
+        },
+        "400 credit balance is too low",
+        new Headers(),
+      ),
+      new Anthropic.AuthenticationError(401, {}, "401 invalid x-api-key", new Headers()),
+      new Anthropic.RateLimitError(429, {}, "429 rate limited", new Headers()),
+    ];
+    for (const fatal of fatalErrors) {
+      const { supabase, calls } = fakeSupabase({
+        profiles: [profile],
+        career_facts: [],
+        scores: [],
+        jobs: [makeJob({ id: "a", title: "Failing role" }), makeJob({ id: "b", title: "Slow role" })],
+      });
+      // Job a fails fast with the fatal error; job b is still in flight and
+      // resolves after the abort, so it must not write its score.
+      let call = 0;
+      const create = vi.fn().mockImplementation(
+        () =>
+          new Promise((resolve, reject) => {
+            const n = (call += 1);
+            setTimeout(() => {
+              if (n === 1) {
+                reject(fatal);
+              } else {
+                resolve({
+                  stop_reason: "end_turn",
+                  content: [
+                    {
+                      type: "text",
+                      text: JSON.stringify({ fit: 7, reason: "Good match.", requirements_met: [], gaps: [], must_haves_met: [] }),
+                    },
+                  ],
+                });
+              }
+            }, n === 1 ? 0 : 25);
+          }),
+      );
+      await expect(
+        scoreJobs(
+          { userId: profile.user_id, profileId: profile.id },
+          { supabase, client: { messages: { create } } as unknown as ScoringClient },
+        ),
+      ).rejects.toMatchObject({ name: "ScoringServiceError" });
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(calls.filter((c) => c.table === "scores" && c.op === "upsert")).toHaveLength(0);
+    }
+  });
+
   it("returns 404 for a missing profile", async () => {
     const { supabase } = fakeSupabase({ profiles: [] });
     await expect(

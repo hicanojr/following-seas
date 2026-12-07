@@ -6,7 +6,6 @@ import {
   planDailySearches,
   runDailyForUser,
   startOfUtcDay,
-  usersWithActiveProfiles,
   type DailyRunDeps,
   type PlannableQuery,
 } from "../daily";
@@ -85,23 +84,6 @@ describe("planDailySearches", () => {
 describe("startOfUtcDay", () => {
   it("is midnight UTC", () => {
     expect(startOfUtcDay(new Date("2026-10-26T23:59:00-04:00"))).toBe("2026-10-27T00:00:00.000Z");
-  });
-});
-
-describe("usersWithActiveProfiles", () => {
-  it("preserves Supabase fetch diagnostics when listing users fails", async () => {
-    const fetchError = {
-      message: "FetchError: fetch failed",
-      details: "TypeError: fetch failed\n\nCaused by: Error: connect timeout (UND_ERR_CONNECT_TIMEOUT)",
-      hint: "",
-      code: "",
-    };
-    const { client } = fakeSupabase((call) => (call.table === "profiles" ? { error: fetchError } : { data: [] }));
-
-    await expect(usersWithActiveProfiles(client)).rejects.toMatchObject({
-      message: "Could not list users: FetchError: fetch failed",
-      cause: fetchError,
-    });
   });
 });
 

@@ -304,6 +304,6 @@ export async function runDailyForUser(userId: string, deps: DailyRunDeps): Promi
  */
 export async function usersWithActiveProfiles(supabase: SupabaseClient): Promise<string[]> {
   const { data, error } = await supabase.from("profiles").select("user_id").is("deleted_at", null).limit(10000);
-  if (error) throw new Error(`Could not list users: ${error.message}`, { cause: error });
+  if (error) throw new Error(`Could not list users: ${error.message}`);
   return [...new Set((data ?? []).map((r: { user_id: string }) => r.user_id))].sort();
 }

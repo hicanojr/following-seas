@@ -216,10 +216,15 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
 
   let fatalError: unknown;
   let didFailFatally = false;
+  // Set on a fatal Anthropic failure. In-flight workers check it before
+  // starting a job and before any scores upsert, so nothing writes after abort.
+  let aborted = false;
   try {
     await mapWithConcurrency(jobs, deps.concurrency ?? DEFAULT_CONCURRENCY, async (job) => {
+      if (aborted) return;
       try {
         const result = await scoreOneJob(job, profile, facts, deps, parsed);
+        if (aborted) return;
         const { error } = await supabase.from("scores").upsert(
           {
             user_id: userId,
@@ -235,12 +240,16 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         if (result.deal_breaker_hit) outcome.screenedOut += 1;
       } catch (err) {
         if (err instanceof Anthropic.RateLimitError) {
+          aborted = true;
           throw new ScoringServiceError(RATE_LIMIT_MESSAGE, 429);
         }
         // Out of credit or a rejected key fails every remaining job the same
         // way; stop the run with a clear answer instead of N identical failures.
         const unavailable = anthropicUnavailableMessage(err);
-        if (unavailable) throw new ScoringServiceError(unavailable, 503);
+        if (unavailable) {
+          aborted = true;
+          throw new ScoringServiceError(unavailable, 503);
+        }
         outcome.failed.push({ jobId: job.id, error: err instanceof Error ? err.message : String(err) });
       }
     });
@@ -255,14 +264,7 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         : "succeeded";
     const fatalMessage =
       fatalError instanceof Error ? fatalError.message : fatalError == null ? null : String(fatalError);
-    const log = () => console.log(`[service.ts] Scoring run ${runId} finished: status=${status}`, {
-      userId,
-      profileId,
-      jobs,
-      outcome: { scored: outcome.scored, screenedOut: outcome.screenedOut, prefiltered: outcome.prefiltered, awaitingEmbedding: outcome.awaitingEmbedding, failed: outcome.failed },
-      fatalMessage,
-    });
-    log();
+    console.log("[service.ts] Scoring run finished", { runId, status });
     await supabase
       .from("agent_runs")
       .update({
@@ -293,7 +295,6 @@ export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Pro
         failed: outcome.failed.length,
       },
     });
-    log();
   }
 
   return outcome;
