@@ -52,7 +52,7 @@ Changing either list is a product decision for the owner, not something to do in
 - Supabase via `@supabase/supabase-js` and `@supabase/ssr`. Clients: `src/lib/supabase/client.ts` (browser), `server.ts` (Server Components and route handlers), `proxy.ts` (session refresh and route protection). All return `null` when env vars are missing so the app builds without them.
 - Auth: email magic link. `/login` sends the link; `/auth/callback` exchanges it; `/auth/signout` (POST) signs out. Every other route requires a session.
 - Vitest for unit tests. ESLint (`eslint-config-next`).
-- Deployed on Vercel. CI on GitHub Actions, Node 22.
+- Deployed on Vercel. CI on GitHub Actions, Node 24.
 
 ## Database
 

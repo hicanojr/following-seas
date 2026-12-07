@@ -10,6 +10,8 @@
 | T-06 | Pin Node to 24.x in package.json engines (Vercel built on Node 26) | Cline | done | 2026-12-04 |
 | T-07 | Friendly "AI temporarily unavailable" for Anthropic errors (no credits / 401 / 429) in /api/score and /api/chief | Cline | done | 2026-12-04 |
 | T-08 | Fix daily cron "could not list users: fetch failed" | Cline | done | 2026-12-04 |
+| T-09 | Move CI and README from Node 22 to Node 24 to match engines.node 24.x | Cline | done | 2026-12-07 |
+
 
 ## Notes
 - All Phases 0-4 (Foundation, Data sources, Search/scoring, Shortlist/tracker, Chief of Staff) are merged to `main` per git history.
