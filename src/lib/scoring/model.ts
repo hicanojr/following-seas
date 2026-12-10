@@ -45,6 +45,7 @@ Rules you must follow:
 - must_haves_met lists only must-haves, copied exactly from the list you are given, that the posting clearly confirms. Leave out any you cannot confirm.
 - The pre-check findings were computed by code and are correct. Do not contradict them; they will be added to your answer.
 - reason is one short line (under 160 characters) that explains the score.
+- Write reason and every item in requirements_met and gaps in sentence case: start with a capital letter. Keep acronyms such as MBA, CLIA, MLS, and MLT in capitals.
 - fit is a whole number from 1 to 10 that follows the scoring rubric.
 
 Return only the JSON object.`;

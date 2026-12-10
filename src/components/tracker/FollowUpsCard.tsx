@@ -89,7 +89,7 @@ function FollowUpItem({ app }: { app: TrackedApplication }) {
     <li className="rounded-xl bg-background px-3 py-2">
       <p className="text-sm font-medium leading-snug">{app.job.title}</p>
       <p className="text-xs text-muted">
-        {[app.job.company, app.applied_on ? `applied ${formatDate(app.applied_on)}` : null, `follow up ${formatDate(app.follow_up_on)}`]
+        {[app.job.company, app.applied_on ? `Applied ${formatDate(app.applied_on)}` : null, `Follow up ${formatDate(app.follow_up_on)}`]
           .filter(Boolean)
           .join(" · ")}
       </p>
