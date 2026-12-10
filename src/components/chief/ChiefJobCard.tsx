@@ -1,4 +1,5 @@
 import { safeHttpUrl } from "@/components/jobs/JobCard";
+import { capitalizeFirst } from "@/lib/text";
 import type { ChiefJob } from "@/lib/chief/types";
 
 function fitTone(fit: number): string {
@@ -32,7 +33,7 @@ export function ChiefJobCard({ job }: { job: ChiefJob }) {
           {job.fit}/10
         </span>
       </div>
-      {job.reason ? <p className="mt-2 leading-relaxed">{job.reason}</p> : null}
+      {job.reason ? <p className="mt-2 leading-relaxed">{capitalizeFirst(job.reason)}</p> : null}
       {job.deal_breaker ? (
         <p className="mt-2 text-red-800 dark:text-red-300">Deal-breaker: {job.deal_breaker}</p>
       ) : null}

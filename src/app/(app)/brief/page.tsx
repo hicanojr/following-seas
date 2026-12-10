@@ -8,6 +8,7 @@ import { FollowUpsCard } from "@/components/tracker/FollowUpsCard";
 import { buildBrief, briefWindowStart, STRONG_FIT, type Brief, type BriefJob } from "@/lib/brief/build";
 import { dailyRunEnabled, latestBrief, loadBriefInput } from "@/lib/brief/load";
 import { createClient } from "@/lib/supabase/server";
+import { capitalizeFirst } from "@/lib/text";
 import { loadApplications } from "@/lib/tracker/load";
 import { setDailyRun } from "./actions";
 
@@ -191,9 +192,9 @@ function Headline({ brief }: { brief: Brief }) {
 }
 
 const EASY_APPLY: Record<BriefJob["easyApply"], string> = {
-  yes: "Easy Apply: yes",
-  no: "Easy Apply: no",
-  unknown: "Easy Apply: unknown",
+  yes: "Easy Apply: Yes",
+  no: "Easy Apply: No",
+  unknown: "Easy Apply: Unknown",
 };
 
 function fitTone(fit: number | null): string {
@@ -225,9 +226,9 @@ function JobRow({ job, showUnmet }: { job: BriefJob; showUnmet?: boolean }) {
           {job.fit ?? "–"}
         </span>
       </div>
-      {job.reason ? <p className="mt-1.5 text-xs leading-relaxed">{job.reason}</p> : null}
+      {job.reason ? <p className="mt-1.5 text-xs leading-relaxed">{capitalizeFirst(job.reason)}</p> : null}
       {showUnmet && job.unmetMustHaves.length > 0 ? (
-        <p className="mt-1 text-xs text-red-800 dark:text-red-300">Missing: {job.unmetMustHaves.join("; ")}</p>
+        <p className="mt-1 text-xs text-red-800 dark:text-red-300">Missing: {job.unmetMustHaves.map(capitalizeFirst).join("; ")}</p>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         {job.profileName ? <span>{job.profileName}</span> : null}

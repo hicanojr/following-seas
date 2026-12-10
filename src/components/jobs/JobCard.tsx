@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { EasyApply } from "@/lib/jobs/types";
+import { capitalizeFirst } from "@/lib/text";
 
 export interface ScoredJob {
   jobId: string;
@@ -52,7 +53,7 @@ function List({ title, items, tone }: { title: string; items: string[]; tone: "m
         {items.map((item) => (
           <li key={item} className="flex gap-2">
             <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
-            <span>{item}</span>
+            <span>{capitalizeFirst(item)}</span>
           </li>
         ))}
       </ul>
@@ -102,7 +103,7 @@ export function JobCard({ job, children }: { job: ScoredJob; children?: ReactNod
         </div>
       </div>
 
-      {job.reason ? <p className="mt-3 text-sm leading-relaxed">{job.reason}</p> : null}
+      {job.reason ? <p className="mt-3 text-sm leading-relaxed">{capitalizeFirst(job.reason)}</p> : null}
 
       {job.unmetMustHaves.length > 0 ? (
         <div className="mt-3 rounded-xl border border-red-700/30 bg-red-700/5 p-3">
