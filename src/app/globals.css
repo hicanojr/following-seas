@@ -123,6 +123,12 @@
     text-size-adjust: 100%;
   }
 
+  /* Nothing may widen the page sideways on a phone; overflow-x: clip keeps sticky headers working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     color: var(--foreground);
     font-family: var(--font-sans);

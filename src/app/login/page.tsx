@@ -12,8 +12,8 @@ const PROMISES = ["Private to you", "Scored for fit", "You always apply yourself
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-abyss">
-      <section className="hero-sea relative overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-20 text-center [@media(max-height:740px)]:pt-[calc(env(safe-area-inset-top)+1.5rem)] [@media(max-height:740px)]:pb-16">
+    <div className="flex min-h-dvh w-full flex-1 flex-col overflow-x-clip bg-abyss">
+      <section className="hero-sea relative overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-20 text-center [@media(max-height:800px)]:pt-[calc(env(safe-area-inset-top)+1.5rem)] [@media(max-height:800px)]:pb-16">
         <CompassRose className="animate-compass pointer-events-none absolute top-1/2 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 text-seafoam/10" />
         <div className="relative mx-auto max-w-sm">
           <LogLine />
@@ -21,7 +21,7 @@ export default function LoginPage() {
             viewBox="0 0 64 64"
             width="64"
             height="64"
-            className="mx-auto mt-5 text-white [@media(max-height:740px)]:hidden"
+            className="mx-auto mt-5 text-white [@media(max-height:800px)]:hidden"
             aria-hidden
           >
             <circle cx="32" cy="32" r="27" fill="var(--abyss-2)" stroke="currentColor" strokeWidth="2" />
@@ -58,7 +58,7 @@ export default function LoginPage() {
         <div className="relative min-h-24 flex-1">
           <NightSky />
         </div>
-        <Waves className="h-[calc(6.5rem+env(safe-area-inset-bottom))] shrink-0 [@media(max-height:740px)]:h-[calc(5rem+env(safe-area-inset-bottom))]" />
+        <Waves className="h-[calc(6.5rem+env(safe-area-inset-bottom))] shrink-0 [@media(max-height:800px)]:h-[calc(5rem+env(safe-area-inset-bottom))]" />
       </div>
     </div>
   );
