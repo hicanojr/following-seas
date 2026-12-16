@@ -48,7 +48,7 @@ async function ProfilesContent({ searchParams }: { searchParams: SearchParams })
 
   if (!supabase) {
     return (
-      <EmptyState heading="Not connected yet" upcoming={[]}>
+      <EmptyState heading="Not connected yet" line="The chart room is not wired up yet." upcoming={[]}>
         <p>Supabase is not configured on this server, so there are no profiles to show.</p>
       </EmptyState>
     );
@@ -59,7 +59,7 @@ async function ProfilesContent({ searchParams }: { searchParams: SearchParams })
   } = await supabase.auth.getUser();
   if (!user) {
     return (
-      <EmptyState heading="Signed out" upcoming={[]}>
+      <EmptyState heading="Signed out" line="Welcome back aboard." upcoming={[]}>
         <p>
           <Link href="/login?next=/profiles" className="text-accent underline underline-offset-4">
             Sign in

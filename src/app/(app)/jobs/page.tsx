@@ -57,7 +57,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
   if (!supabase) {
     return (
-      <EmptyState heading="Not connected yet" upcoming={[]}>
+      <EmptyState heading="Not connected yet" line="The chart room is not wired up yet." upcoming={[]}>
         <p>Supabase is not configured on this server, so there are no jobs to show.</p>
       </EmptyState>
     );
@@ -68,7 +68,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
   } = await supabase.auth.getUser();
   if (!user) {
     return (
-      <EmptyState heading="Signed out" upcoming={[]}>
+      <EmptyState heading="Signed out" line="Welcome back aboard." upcoming={[]}>
         <p>
           <Link href="/login?next=/jobs" className="text-accent underline underline-offset-4">
             Sign in
@@ -88,7 +88,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
   if (!profiles || profiles.length === 0) {
     return (
       <EmptyState
-        heading="No search profiles yet"
+        heading="No search profiles yet" line="Every voyage starts with a heading."
         upcoming={[
           "A fit score from 1 to 10 with a one-line reason",
           "Requirements met, gaps, and unmet must-haves",
@@ -247,7 +247,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
       {scored.length === 0 ? (
         <EmptyState
-          heading="No scored jobs yet"
+          heading="No scored jobs yet" line="Nothing on the horizon yet."
           upcoming={[
             "Imported results from Indeed and ZipRecruiter",
             "A fit score from 1 to 10 with the reason, gaps, and any deal-breaker",

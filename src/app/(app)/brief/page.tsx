@@ -33,7 +33,7 @@ export default function BriefPage() {
 function NoBrief({ children }: { children?: ReactNode }) {
   return (
     <EmptyState
-      heading="No brief yet"
+      heading="No brief yet" line="A quiet morning so far."
       upcoming={[
         "New roles found since your last brief, already scored against your profiles",
         "Follow-ups that are due today",

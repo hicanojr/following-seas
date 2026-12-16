@@ -30,14 +30,14 @@ async function TrackerContent() {
 
   if (loaded.state === "unconfigured") {
     return (
-      <EmptyState heading="Not connected yet" upcoming={[]}>
+      <EmptyState heading="Not connected yet" line="The chart room is not wired up yet." upcoming={[]}>
         <p>Supabase is not configured on this server, so there is nothing to track yet.</p>
       </EmptyState>
     );
   }
   if (loaded.state === "signed_out") {
     return (
-      <EmptyState heading="Signed out" upcoming={[]}>
+      <EmptyState heading="Signed out" line="Welcome back aboard." upcoming={[]}>
         <p>
           <Link href="/login?next=/tracker" className="text-accent underline underline-offset-4">
             Sign in
@@ -49,7 +49,7 @@ async function TrackerContent() {
   }
   if (loaded.state === "error") {
     return (
-      <EmptyState heading="Could not load your tracker" upcoming={[]}>
+      <EmptyState heading="Could not load your tracker" line="A short pause on deck." upcoming={[]}>
         <p>Something went wrong reading your applications. Refresh to try again.</p>
       </EmptyState>
     );
@@ -60,7 +60,7 @@ async function TrackerContent() {
     <div className="space-y-4">
       {applications.length === 0 ? (
         <EmptyState
-          heading="Nothing tracked yet"
+          heading="Nothing tracked yet" line="Your logbook is open and ready."
           upcoming={[
             "Saved, applied, interview, offer, and closed",
             "The date you applied and when to follow up",

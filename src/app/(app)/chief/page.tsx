@@ -24,7 +24,7 @@ async function ChiefContent() {
   const supabase = await createClient();
   if (!supabase) {
     return (
-      <EmptyState heading="Not connected yet" upcoming={[]}>
+      <EmptyState heading="Not connected yet" line="The chart room is not wired up yet." upcoming={[]}>
         <p>Supabase is not configured on this server, so the Chief has nothing to work with yet.</p>
       </EmptyState>
     );
@@ -35,7 +35,7 @@ async function ChiefContent() {
   } = await supabase.auth.getUser();
   if (!user) {
     return (
-      <EmptyState heading="Signed out" upcoming={[]}>
+      <EmptyState heading="Signed out" line="Welcome back aboard." upcoming={[]}>
         <p>
           <Link href="/login?next=/chief" className="text-accent underline underline-offset-4">
             Sign in
