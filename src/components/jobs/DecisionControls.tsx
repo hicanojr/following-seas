@@ -31,9 +31,20 @@ async function postJson(url: string, payload: unknown): Promise<{ ok: true; body
   }
 }
 
-const buttonBase = "rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50";
-const primary = `${buttonBase} bg-navy text-white shadow-sm dark:bg-brass dark:text-navy`;
-const secondary = `${buttonBase} border border-line text-foreground hover:bg-background`;
+const buttonBase =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm transition-[background-color,color,box-shadow,transform] duration-150 active:translate-y-px disabled:opacity-50";
+/** Keep and the save buttons: filled navy (brass in dark mode), the clear primary action. */
+const primary = `${buttonBase} bg-navy font-semibold text-white shadow-sm hover:bg-accent dark:bg-brass dark:text-navy dark:hover:bg-brass-ink`;
+/** Skip, Cancel and the tracker: quiet outline, so it reads as the second choice. */
+const secondary = `${buttonBase} border border-line-strong font-medium text-foreground hover:bg-card-sunk`;
+
+function KeepIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 /**
  * Keep or Skip for one job under one profile. The person decides; nothing here
@@ -109,6 +120,10 @@ export function DecisionControls({
     <div className="mt-4 border-t border-line pt-3">
       {current && mode === "idle" ? (
         <p className="text-sm">
+          <span
+            className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${current.decision === "keep" ? "bg-fit-strong" : "bg-fit-weak"}`}
+            aria-hidden
+          />
           <span className="font-medium">{current.decision === "keep" ? "Kept" : "Skipped"}</span>
           {current.reason ? <span className="text-muted"> · {current.reason}</span> : null}
         </p>
@@ -117,12 +132,13 @@ export function DecisionControls({
       {mode === "idle" ? (
         <div className="mt-2 flex flex-wrap gap-2">
           {current?.decision !== "keep" ? (
-            <button type="button" className={primary} disabled={working} onClick={() => open("keep")}>
+            <button type="button" className={`${primary} flex-1 sm:flex-none`} disabled={working} onClick={() => open("keep")}>
+              <KeepIcon />
               {current ? "Change to keep" : "Keep"}
             </button>
           ) : null}
           {current?.decision !== "skip" ? (
-            <button type="button" className={secondary} disabled={working} onClick={() => open("skip")}>
+            <button type="button" className={`${secondary} flex-1 sm:flex-none`} disabled={working} onClick={() => open("skip")}>
               {current ? "Change to skip" : "Skip"}
             </button>
           ) : null}
@@ -149,7 +165,7 @@ export function DecisionControls({
             maxLength={NOTE_MAX}
             onChange={(e) => setNote(e.target.value)}
             rows={2}
-            className="w-full rounded-xl border border-line bg-background px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-line-strong bg-card px-3 py-2.5 text-base sm:text-sm"
             placeholder="Why it is worth a look"
           />
           <div className="flex flex-wrap gap-2">
@@ -175,8 +191,10 @@ export function DecisionControls({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setChip(selected ? null : r)}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${
-                    selected ? "border-foreground bg-foreground text-background" : "border-line text-muted hover:text-foreground"
+                  className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm transition-colors duration-150 ${
+                    selected
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-line-strong text-muted hover:border-foreground/40 hover:text-foreground"
                   }`}
                 >
                   {r}
@@ -193,7 +211,7 @@ export function DecisionControls({
             value={note}
             maxLength={NOTE_MAX}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full rounded-xl border border-line bg-background px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-line-strong bg-card px-3 py-2.5 text-base sm:text-sm"
             placeholder={chip === "Other" ? "Say what it was" : "Add detail (optional)"}
           />
           <div className="flex flex-wrap gap-2">

@@ -161,16 +161,19 @@ async function loadPageBrief(supabase: SupabaseClient, userId: string): Promise<
 function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
   const body = (
     <>
-      <span className="block text-2xl font-semibold leading-none">{value}</span>
+      <span className="block font-serif text-[1.75rem] font-semibold leading-none tabular-nums">{value}</span>
       <span className="mt-1 block text-xs text-muted">{label}</span>
     </>
   );
   return href ? (
-    <a href={href} className="rounded-xl bg-background px-3 py-2">
+    <a
+      href={href}
+      className="rounded-xl border border-line/70 bg-card-sunk px-3 py-2.5 transition-colors duration-150 hover:border-brass/60"
+    >
       {body}
     </a>
   ) : (
-    <div className="rounded-xl bg-background px-3 py-2">{body}</div>
+    <div className="rounded-xl border border-line/70 bg-card-sunk px-3 py-2.5">{body}</div>
   );
 }
 
@@ -178,8 +181,8 @@ function Headline({ brief }: { brief: Brief }) {
   const c = brief.counts;
   return (
     <section className={card} aria-labelledby="brief-headline">
-      <div className="mb-3 h-px w-12 bg-brass" aria-hidden />
-      <h2 id="brief-headline" className="text-lg font-semibold leading-snug">
+      <span className="rule-brass mb-3" aria-hidden />
+      <h2 id="brief-headline" className="text-title font-semibold">
         {brief.headline}
       </h2>
       <div className="mt-4 grid grid-cols-2 gap-2">
@@ -200,15 +203,15 @@ const EASY_APPLY: Record<BriefJob["easyApply"], string> = {
 
 function JobRow({ job, showUnmet }: { job: BriefJob; showUnmet?: boolean }) {
   return (
-    <li className="rounded-xl bg-background p-3">
+    <li className="lift rounded-xl border border-line/70 bg-card-sunk p-3">
       {job.veteranPreference ? (
-        <p className="mb-2 inline-flex rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
+        <p className="mb-2 inline-flex rounded-full border border-brass/50 bg-brass-wash px-2.5 py-1 text-xs font-semibold text-brass-ink">
           <span aria-hidden>★&nbsp;</span> Veterans encouraged
         </p>
       ) : null}
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-medium leading-snug">{job.title}</p>
+          <p className="break-words font-serif text-[15px] font-semibold leading-snug">{job.title}</p>
           <p className="text-xs text-muted">
             {[job.company, job.location].filter(Boolean).join(" · ") || "Company not listed"}
           </p>
