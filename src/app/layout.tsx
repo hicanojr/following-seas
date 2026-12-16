@@ -25,13 +25,13 @@ export const metadata: Metadata = {
     icon: "/icons/icon.svg",
     apple: "/icons/icon.svg",
   },
-  appleWebApp: { capable: true, title: "Fair Winds", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Fair Winds", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#071528" },
+    { media: "(prefers-color-scheme: light)", color: "#08172e" },
+    { media: "(prefers-color-scheme: dark)", color: "#030a17" },
   ],
   width: "device-width",
   initialScale: 1,

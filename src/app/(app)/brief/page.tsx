@@ -20,7 +20,7 @@ const card = "rounded-2xl border border-line bg-card p-5 shadow-sm";
 export default function BriefPage() {
   return (
     <>
-      <PageHeader title="Brief" subtitle="Your Chief's daily brief." />
+      <PageHeader hero title="Brief" subtitle="Your Chief's daily brief." />
       <div className="space-y-4">
         <Suspense fallback={<p className="text-sm text-muted">Preparing your brief...</p>}>
           <BriefContent />
