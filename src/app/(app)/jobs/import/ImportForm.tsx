@@ -130,7 +130,7 @@ export function ImportForm() {
         <button
           type="submit"
           disabled={status === "working"}
-          className="w-full rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white disabled:opacity-60 dark:bg-accent dark:text-navy"
+          className="w-full rounded-full bg-signal px-4 py-3 text-sm font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-60 dark:text-abyss"
         >
           {status === "working" ? "Importing…" : "Import"}
         </button>

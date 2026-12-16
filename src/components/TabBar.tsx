@@ -31,16 +31,16 @@ export function TabBar() {
                   active ? "font-semibold text-foreground" : "font-medium text-muted hover:text-foreground"
                 }`}
               >
-                {/* Brass indicator along the top edge of the active tab */}
+                {/* Signal orange indicator along the top edge of the active tab */}
                 <span
                   aria-hidden
-                  className={`absolute top-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-b-full bg-brass transition-[opacity,transform] duration-200 ease-out ${
+                  className={`absolute top-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-b-full bg-signal transition-[opacity,transform] duration-200 ease-out ${
                     active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0"
                   }`}
                 />
                 <span
                   className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors duration-200 ${
-                    active ? "bg-brass-wash text-brass-ink" : "group-hover:bg-card-sunk"
+                    active ? "bg-signal-wash text-signal-ink" : "group-hover:bg-card-sunk"
                   }`}
                 >
                   <Icon active={active} />

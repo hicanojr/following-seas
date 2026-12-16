@@ -140,7 +140,7 @@ export function ChiefChat({
         {messages.map((m) => (
           <li key={m.id} className={m.role === "user" ? "flex justify-end" : ""}>
             {m.role === "user" ? (
-              <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-navy px-4 py-2 text-sm text-white dark:bg-accent dark:text-navy">
+              <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-abyss px-4 py-2 text-sm text-white dark:bg-abyss-2">
                 {m.content}
               </p>
             ) : (
@@ -211,7 +211,7 @@ export function ChiefChat({
             <button
               type="submit"
               disabled={pending || !configured || !draft.trim()}
-              className="h-11 shrink-0 rounded-full bg-navy px-4 text-sm font-medium text-white disabled:opacity-50 dark:bg-accent dark:text-navy"
+              className="h-11 shrink-0 rounded-full bg-signal px-4 text-sm font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss"
             >
               Send
             </button>

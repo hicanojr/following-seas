@@ -86,10 +86,10 @@ export function WriterForm({ jobs, careerFacts }: { jobs: { id: string; title: s
       <button
         type="submit"
         disabled={pending || jobs.length === 0}
-        className={`rounded-full px-4 py-2 text-sm font-medium shadow-sm disabled:opacity-50 ${
+        className={`inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold shadow-sm transition-[filter] duration-150 disabled:opacity-50 ${
           pending || jobs.length === 0
             ? "bg-line text-muted"
-            : "bg-navy text-white"
+            : "bg-signal text-navy hover:brightness-105 dark:text-abyss"
         }`}
       >
         {pending ? "Drafting…" : "Generate draft"}

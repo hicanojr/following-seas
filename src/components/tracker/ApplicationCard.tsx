@@ -14,7 +14,7 @@ const inputClass =
 const smallButton =
   "rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-50";
 const primaryButton =
-  "rounded-full bg-navy px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 dark:bg-accent dark:text-navy";
+  "rounded-full bg-signal px-3 py-1.5 text-xs font-semibold text-navy disabled:opacity-50 dark:text-abyss";
 
 export function FollowUpBadge({ date, today }: { date: string | null; today: string | null }) {
   if (!date) return null;

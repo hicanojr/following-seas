@@ -1,60 +1,74 @@
 @import "tailwindcss";
 
 /*
- * Fair Winds theme: quiet nautical. Sailcloth paper, navy ink, a little brass.
- * Colors are tuned for WCAG AA. Brass (#b08d57) is for rules, rings and fills;
- * text and icons that must read use --brass-ink, which holds 4.5:1 or better.
+ * Fair Winds theme: professional nautical. Sea mist pages, navy ink, deep ocean
+ * hero bands, signal orange for the main action and brass for fine detail.
+ * Colors are tuned for WCAG AA. Signal orange and brass fills are never used for
+ * small text on light surfaces; text uses --signal-ink or --brass-ink instead.
  */
 :root {
-  --background: #f7f5ef; /* sailcloth */
+  /* "Signal Flags": deep ocean navy and teal, a signal orange for the main action, brass for fine detail. */
+  --background: #eef2f5; /* sea mist */
   --foreground: #0b2545; /* navy */
-  --muted: #56667a;
-  --line: #dcd6c8;
-  --line-strong: #c9c1ae;
-  --card: #fffdf9;
-  --card-sunk: #f3f0e7;
-  --accent: #13315c;
+  --muted: #4f6175;
+  --line: #d5dde5;
+  --line-strong: #bcc8d4;
+  --card: #ffffff;
+  --card-sunk: #f4f7f9;
+  --accent: #0b6b67; /* deep teal for links */
+  --abyss: #08172e; /* hero bands and the top bar */
+  --abyss-2: #0f2a4f;
+  --seafoam: #a8dadc;
+  --signal: #ff6b35; /* signal orange fill, always with navy text */
+  --signal-ink: #b23c12; /* signal orange for text and icons on light surfaces */
+  --signal-wash: rgb(255 107 53 / 0.12);
   --brass: #b08d57;
   --brass-ink: #7b5c2c;
   --brass-wash: rgb(176 141 87 / 0.12);
 
   /* Fit bands */
-  --fit-strong: #2e6b52;
-  --fit-maybe: #8a6630;
+  --fit-strong: #0b7a6f;
+  --fit-maybe: #9a6a1c;
   --fit-weak: #5a6677;
-  --gauge-track: #e7e2d6;
+  --gauge-track: #e1e8ee;
 
-  /* Chart grid on the paper */
-  --grid-line: rgb(11 37 69 / 0.035);
-  --grid-major: rgb(11 37 69 / 0.055);
+  /* Chart grid on the page */
+  --grid-line: rgb(11 37 69 / 0.04);
+  --grid-major: rgb(11 37 69 / 0.065);
 
   /* Layered card shadows: a hairline, a contact shadow and a soft lift */
-  --shadow-card: 0 0 0 1px rgb(11 37 69 / 0.02), 0 1px 2px rgb(11 37 69 / 0.06), 0 6px 16px -8px rgb(11 37 69 / 0.14);
-  --shadow-raised: 0 0 0 1px rgb(11 37 69 / 0.03), 0 2px 4px rgb(11 37 69 / 0.06), 0 14px 28px -12px rgb(11 37 69 / 0.22);
-  --shadow-bar: 0 -1px 0 rgb(11 37 69 / 0.04), 0 -8px 24px -12px rgb(11 37 69 / 0.18);
+  --shadow-card: 0 0 0 1px rgb(11 37 69 / 0.03), 0 1px 2px rgb(11 37 69 / 0.07), 0 8px 20px -10px rgb(11 37 69 / 0.2);
+  --shadow-raised: 0 0 0 1px rgb(11 37 69 / 0.04), 0 2px 4px rgb(11 37 69 / 0.08), 0 18px 32px -14px rgb(11 37 69 / 0.3);
+  --shadow-bar: 0 -1px 0 rgb(11 37 69 / 0.04), 0 -8px 24px -12px rgb(11 37 69 / 0.2);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #071528;
-    --foreground: #e8edf3;
-    --muted: #a3b0bf;
-    --line: #1f3553;
-    --line-strong: #2b4568;
-    --card: #0c2039;
-    --card-sunk: #091a30;
-    --accent: #9db8d3;
-    --brass: #c9a86a;
+    --background: #050f1f;
+    --foreground: #e6edf5;
+    --muted: #9fb0c4;
+    --line: #1b3150;
+    --line-strong: #284569;
+    --card: #0b1c33;
+    --card-sunk: #08172b;
+    --accent: #5ed3c7;
+    --abyss: #030a17;
+    --abyss-2: #0b2142;
+    --seafoam: #a8dadc;
+    --signal: #ff7a4a;
+    --signal-ink: #ff9a70;
+    --signal-wash: rgb(255 122 74 / 0.14);
+    --brass: #d1ad6b;
     --brass-ink: #dcc08a;
-    --brass-wash: rgb(201 168 106 / 0.14);
+    --brass-wash: rgb(209 173 107 / 0.14);
 
-    --fit-strong: #7cc9a3;
+    --fit-strong: #4fd1c0;
     --fit-maybe: #dcc08a;
     --fit-weak: #96a4b4;
-    --gauge-track: #1c3253;
+    --gauge-track: #1a3152;
 
-    --grid-line: rgb(157 184 211 / 0.035);
-    --grid-major: rgb(157 184 211 / 0.055);
+    --grid-line: rgb(168 218 220 / 0.03);
+    --grid-major: rgb(168 218 220 / 0.05);
 
     --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.2), 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 20px -10px rgb(0 0 0 / 0.6);
     --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.25), 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 32px -12px rgb(0 0 0 / 0.7);
@@ -74,6 +88,12 @@
   --color-brass: var(--brass);
   --color-brass-ink: var(--brass-ink);
   --color-brass-wash: var(--brass-wash);
+  --color-abyss: var(--abyss);
+  --color-abyss-2: var(--abyss-2);
+  --color-seafoam: var(--seafoam);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-wash: var(--signal-wash);
   --color-navy: #0b2545;
   --color-fit-strong: var(--fit-strong);
   --color-fit-maybe: var(--fit-maybe);
@@ -140,6 +160,10 @@
     outline-offset: 2px;
   }
 
+  .hero-sea :focus-visible {
+    outline-color: var(--seafoam);
+  }
+
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
@@ -201,6 +225,20 @@
   background: linear-gradient(90deg, var(--brass), color-mix(in srgb, var(--brass) 25%, transparent));
 }
 
+/* Deep ocean band with a faint chart grid, for the splash and page heroes */
+@utility hero-sea {
+  color: #ffffff;
+  background-color: var(--abyss);
+  background-image:
+    radial-gradient(120% 80% at 85% 0%, color-mix(in srgb, var(--abyss-2) 90%, transparent) 0%, transparent 60%),
+    linear-gradient(rgb(168 218 220 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(168 218 220 / 0.07) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    32px 32px,
+    32px 32px;
+}
+
 /* Small capitals label that sits above a title */
 @utility eyebrow {
   font-size: 0.6875rem;
@@ -209,6 +247,21 @@
   text-transform: uppercase;
   font-weight: 600;
   color: var(--muted);
+}
+
+@keyframes compass-settle {
+  from {
+    transform: rotate(-28deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@utility animate-compass {
+  animation: compass-settle 1.2s var(--ease-helm) both;
 }
 
 /* Respect reduced motion everywhere */

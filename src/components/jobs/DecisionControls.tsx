@@ -33,8 +33,8 @@ async function postJson(url: string, payload: unknown): Promise<{ ok: true; body
 
 const buttonBase =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-5 text-sm transition-[background-color,color,box-shadow,transform] duration-150 active:translate-y-px disabled:opacity-50";
-/** Keep and the save buttons: filled navy (brass in dark mode), the clear primary action. */
-const primary = `${buttonBase} bg-navy font-semibold text-white shadow-sm hover:bg-accent dark:bg-brass dark:text-navy dark:hover:bg-brass-ink`;
+/** Keep and the save buttons: filled signal orange with navy text, the clear primary action. */
+const primary = `${buttonBase} bg-signal font-semibold text-navy shadow-sm hover:brightness-105 dark:text-abyss`;
 /** Skip, Cancel and the tracker: quiet outline, so it reads as the second choice. */
 const secondary = `${buttonBase} border border-line-strong font-medium text-foreground hover:bg-card-sunk`;
 

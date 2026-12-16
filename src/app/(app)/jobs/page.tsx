@@ -219,7 +219,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
                 aria-current={current ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm transition-colors duration-150 ${
                   current
-                    ? "border-navy bg-navy font-semibold text-white dark:border-brass dark:bg-brass dark:text-navy"
+                    ? "border-abyss bg-abyss font-semibold text-white dark:border-accent dark:bg-accent dark:text-abyss"
                     : "border-line-strong bg-card text-muted hover:text-foreground"
                 }`}
               >
@@ -276,14 +276,14 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
                       aria-current={current ? "page" : undefined}
                       className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors duration-150 ${
                         current
-                          ? "border-navy bg-navy font-semibold text-white dark:border-brass dark:bg-brass dark:text-navy"
+                          ? "border-abyss bg-abyss font-semibold text-white dark:border-accent dark:bg-accent dark:text-abyss"
                           : "border-line-strong bg-card text-muted hover:text-foreground"
                       }`}
                     >
                       {v.label}
                       <span
                         className={`rounded-full px-1.5 text-xs tabular-nums ${
-                          current ? "bg-white/15 dark:bg-navy/15" : "bg-card-sunk"
+                          current ? "bg-white/15 dark:bg-abyss/15" : "bg-card-sunk"
                         }`}
                       >
                         {groups[v.key].length}
