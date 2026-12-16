@@ -1,27 +1,42 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CompassRose } from "@/components/CompassRose";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
 
+const PROMISES = ["Private to you", "Scored for fit", "You always apply yourself"];
+
 export default function LoginPage() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-12">
-      <div className="mb-8 text-center">
-        <svg viewBox="0 0 64 64" width="64" height="64" className="mx-auto text-foreground" aria-hidden>
-          <circle cx="32" cy="32" r="27" fill="var(--card)" stroke="currentColor" strokeWidth="2" />
-          <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" strokeOpacity=".2" strokeWidth="1" />
-          <path d="M32 5v5M32 54v5M5 32h5M54 32h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M32 14v36M14 32h36" stroke="currentColor" strokeWidth="1" opacity=".25" />
-          <path d="M41 23 35.5 35.5 23 41 28.5 28.5Z" fill="var(--brass)" />
-          <circle cx="32" cy="32" r="2" fill="currentColor" />
-        </svg>
-        <h1 className="mt-5 text-display font-semibold">Fair Winds</h1>
-        <p className="mt-2 text-[15px] text-muted">Your job search, kept steady and private.</p>
-      </div>
-      <Suspense fallback={<div className="h-40" />}>
-        <LoginForm />
-      </Suspense>
-    </main>
+    <div className="flex flex-1 flex-col">
+      <section className="hero-sea relative overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-24 text-center">
+        <CompassRose className="animate-compass pointer-events-none absolute top-1/2 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 text-seafoam/10" />
+        <div className="relative mx-auto max-w-sm">
+          <svg viewBox="0 0 64 64" width="72" height="72" className="mx-auto text-white" aria-hidden>
+            <circle cx="32" cy="32" r="27" fill="var(--abyss-2)" stroke="currentColor" strokeWidth="2" />
+            <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="1" />
+            <path d="M32 5v5M32 54v5M5 32h5M54 32h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path d="M32 14v36M14 32h36" stroke="currentColor" strokeWidth="1" opacity=".25" />
+            <path d="M41 23 35.5 35.5 23 41 28.5 28.5Z" fill="var(--signal)" />
+            <circle cx="32" cy="32" r="2" fill="currentColor" />
+          </svg>
+          <h1 className="mt-6 text-[2.875rem] leading-none font-semibold text-white">Fair Winds</h1>
+          <p className="mt-3 text-[17px] text-seafoam">Your job search, kept steady and private.</p>
+          <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-medium text-white/90">
+            {PROMISES.map((p) => (
+              <li key={p} className="rounded-full border border-seafoam/30 bg-white/5 px-3 py-1">
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <main className="relative mx-auto -mt-14 w-full max-w-sm flex-1 px-5 pb-12">
+        <Suspense fallback={<div className="h-40 rounded-2xl bg-card shadow-md" />}>
+          <LoginForm />
+        </Suspense>
+      </main>
+    </div>
   );
 }

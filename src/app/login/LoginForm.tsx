@@ -11,7 +11,7 @@ type Status = "idle" | "sending" | "sent" | "verifying" | "error";
 const INPUT =
   "mt-2 w-full rounded-xl border border-line-strong bg-background px-3 py-3 text-base transition-colors duration-150 focus:border-brass";
 const BUTTON =
-  "mt-4 w-full rounded-full bg-navy px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-accent active:translate-y-px disabled:opacity-60 dark:bg-brass dark:text-navy dark:hover:bg-brass-ink";
+  "mt-4 w-full rounded-full bg-signal px-4 py-3 text-sm font-semibold text-navy shadow-sm transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-px disabled:opacity-60 dark:text-abyss";
 
 export function LoginForm() {
   const params = useSearchParams();
@@ -27,7 +27,7 @@ export function LoginForm() {
 
   if (!supabase) {
     return (
-      <div className="rounded-2xl border border-line bg-card p-5 text-sm leading-relaxed">
+      <div className="rounded-2xl border border-line bg-card p-5 text-sm leading-relaxed shadow-md">
         <p className="font-semibold">Supabase is not configured</p>
         <p className="mt-2 text-muted">
           Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
@@ -78,7 +78,7 @@ export function LoginForm() {
 
   if (codeStep) {
     return (
-      <form onSubmit={verifyCode} className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+      <form onSubmit={verifyCode} className="rounded-2xl border border-line bg-card p-5 shadow-md">
         <label htmlFor="code" className="block text-sm font-medium">
           Code from the email
         </label>
@@ -117,7 +117,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={sendEmail} className="rounded-2xl border border-line bg-card p-5 shadow-sm">
+    <form onSubmit={sendEmail} className="rounded-2xl border border-line bg-card p-5 shadow-md">
       <label htmlFor="email" className="block text-sm font-medium">
         Email
       </label>
