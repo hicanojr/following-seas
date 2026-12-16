@@ -37,7 +37,7 @@ async function ChiefContent() {
     return (
       <EmptyState heading="Signed out" line="Welcome back aboard." upcoming={[]}>
         <p>
-          <Link href="/login?next=/chief" className="text-accent underline underline-offset-4">
+          <Link href="/login?next=/chief" className="-my-2.5 inline-block py-2.5 font-semibold text-accent underline underline-offset-4">
             Sign in
           </Link>{" "}
           to talk with your Chief.

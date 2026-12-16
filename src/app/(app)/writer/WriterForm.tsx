@@ -16,7 +16,7 @@ const DRAFT_KINDS: { value: string; label: string }[] = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy";
+  "w-full rounded-xl border border-line bg-background px-3 py-2 text-sm focus:border-brass";
 
 export function WriterForm({ jobs, careerFacts }: { jobs: { id: string; title: string; company: string | null }[]; careerFacts: { credentials: string; experience: string; other: string } | null }) {
   const [state, generate, pending] = useActionState(generateDraft, initial);

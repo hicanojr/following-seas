@@ -206,7 +206,7 @@ export function ChiefChat({
               }}
               placeholder="Ask your Chief"
               disabled={!configured}
-              className="max-h-32 min-h-[2.75rem] flex-1 resize-none rounded-2xl border border-line bg-card px-4 py-2.5 text-base outline-none focus:border-brass"
+              className="max-h-32 min-h-[2.75rem] flex-1 resize-none rounded-2xl border border-line bg-card px-4 py-2.5 text-base focus:border-brass"
             />
             <button
               type="submit"

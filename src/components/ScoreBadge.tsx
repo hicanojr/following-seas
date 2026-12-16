@@ -42,9 +42,10 @@ export function ScoreBadge({
 }) {
   const { px, number } = SIZES[size];
   const scored = fit !== null && Number.isFinite(fit);
-  const value = scored ? Math.max(0, Math.min(10, fit)) : 0;
+  // Clamp and round once, so the number, the spoken label, the arc and the band always agree.
+  const value = scored ? Math.round(Math.max(0, Math.min(10, fit))) : 0;
   const band = scored ? fitBand(value) : null;
-  const label = scored && band ? `Fit ${fit} out of 10, ${BAND_LABEL[band].toLowerCase()}` : "Not scored yet";
+  const label = scored && band ? `Fit ${value} out of 10, ${BAND_LABEL[band].toLowerCase()}` : "Not scored yet";
 
   return (
     <div className="flex shrink-0 flex-col items-center gap-1" role="img" aria-label={label}>
@@ -84,7 +85,7 @@ export function ScoreBadge({
           className={`absolute inset-0 flex items-center justify-center font-semibold leading-none tabular-nums text-foreground ${number}`}
           aria-hidden
         >
-          {scored ? fit : "–"}
+          {scored ? value : "–"}
         </span>
       </div>
       {showLabel && band ? (

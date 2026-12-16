@@ -183,7 +183,11 @@
   @media (hover: hover) {
     &:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-raised);
+      /* Keep any Tailwind ring (such as the veteran highlight) under the raised shadow */
+      box-shadow:
+        var(--tw-ring-offset-shadow, 0 0 #0000),
+        var(--tw-ring-shadow, 0 0 #0000),
+        var(--shadow-raised);
     }
   }
 }

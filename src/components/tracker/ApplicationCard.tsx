@@ -10,7 +10,7 @@ import { callTracker } from "./api";
 type Mode = "view" | "mark_applied" | "edit";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2 text-base outline-none focus:border-accent";
+  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2 text-base focus:border-brass";
 const smallButton =
   "rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-50";
 const primaryButton =
@@ -77,7 +77,7 @@ export function ApplicationCard({ app, today }: { app: TrackedApplication; today
             href={job.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent underline underline-offset-2"
+            className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2"
           >
             View posting
           </a>

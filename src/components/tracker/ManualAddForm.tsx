@@ -8,7 +8,7 @@ import { callTracker } from "./api";
 import { useToday } from "./useToday";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-base outline-none focus:border-accent";
+  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-base focus:border-brass";
 
 interface AddResult {
   attachedToExisting: boolean;

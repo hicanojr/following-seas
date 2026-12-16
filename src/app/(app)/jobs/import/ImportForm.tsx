@@ -82,7 +82,7 @@ export function ImportForm() {
             id="source"
             value={source}
             onChange={(e) => setSource(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-line bg-background px-3 py-3 text-base outline-none focus:border-accent"
+            className="mt-2 w-full rounded-xl border border-line bg-background px-3 py-3 text-base focus:border-brass"
           >
             {SOURCES.map((s) => (
               <option key={s.value} value={s.value}>
@@ -120,7 +120,7 @@ export function ImportForm() {
             disabled={file !== null}
             rows={6}
             placeholder={"Title,Company,Location,Salary,Link\nDirector of Laboratory Services,Example Health,\"Boston, MA\",\"$155,000 - $185,000 a year\",https://…"}
-            className="mt-2 w-full rounded-xl border border-line bg-background px-3 py-3 font-mono text-sm outline-none focus:border-accent disabled:opacity-50"
+            className="mt-2 w-full rounded-xl border border-line bg-background px-3 py-3 font-mono text-sm focus:border-brass disabled:opacity-50"
           />
           <p className="mt-1 text-xs text-muted">
             CSV with a header row, cells copied from a spreadsheet, or a JSON array.
