@@ -16,7 +16,7 @@ const DRAFT_KINDS: { value: string; label: string }[] = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy";
+  "w-full rounded-xl border border-line bg-background px-3 py-2 text-sm focus:border-brass";
 
 export function WriterForm({ jobs, careerFacts }: { jobs: { id: string; title: string; company: string | null }[]; careerFacts: { credentials: string; experience: string; other: string } | null }) {
   const [state, generate, pending] = useActionState(generateDraft, initial);
@@ -86,10 +86,10 @@ export function WriterForm({ jobs, careerFacts }: { jobs: { id: string; title: s
       <button
         type="submit"
         disabled={pending || jobs.length === 0}
-        className={`rounded-full px-4 py-2 text-sm font-medium shadow-sm disabled:opacity-50 ${
+        className={`inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm leading-none font-semibold shadow-sm transition-[filter] duration-150 disabled:opacity-50 ${
           pending || jobs.length === 0
             ? "bg-line text-muted"
-            : "bg-navy text-white"
+            : "bg-signal text-navy hover:brightness-105 dark:text-abyss"
         }`}
       >
         {pending ? "Drafting…" : "Generate draft"}

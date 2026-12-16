@@ -48,7 +48,7 @@ async function ProfilesContent({ searchParams }: { searchParams: SearchParams })
 
   if (!supabase) {
     return (
-      <EmptyState heading="Not connected yet" upcoming={[]}>
+      <EmptyState heading="Not connected yet" line="The chart room is not wired up yet." upcoming={[]}>
         <p>Supabase is not configured on this server, so there are no profiles to show.</p>
       </EmptyState>
     );
@@ -59,9 +59,9 @@ async function ProfilesContent({ searchParams }: { searchParams: SearchParams })
   } = await supabase.auth.getUser();
   if (!user) {
     return (
-      <EmptyState heading="Signed out" upcoming={[]}>
+      <EmptyState heading="Signed out" line="Welcome back aboard." upcoming={[]}>
         <p>
-          <Link href="/login?next=/profiles" className="text-accent underline underline-offset-4">
+          <Link href="/login?next=/profiles" className="-my-2.5 inline-block py-2.5 font-semibold text-accent underline underline-offset-4">
             Sign in
           </Link>{" "}
           to see your profiles.
@@ -268,7 +268,7 @@ function StatsCard({ stats }: { stats: ShortlistStats }) {
 }
 
 const QUALITY_TONE: Record<string, string> = {
-  good: "border-emerald-700/40 bg-emerald-700/10 text-emerald-800 dark:text-emerald-300",
+  good: "border-fit-strong/40 bg-fit-strong/10 text-fit-strong",
   mixed: "border-brass/60 bg-brass/10",
   noise: "border-red-700/30 bg-red-700/5 text-red-800 dark:text-red-300",
   untested: "border-line text-muted",

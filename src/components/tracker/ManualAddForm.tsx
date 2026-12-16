@@ -8,7 +8,7 @@ import { callTracker } from "./api";
 import { useToday } from "./useToday";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-base outline-none focus:border-accent";
+  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-base focus:border-brass";
 
 interface AddResult {
   attachedToExisting: boolean;
@@ -125,7 +125,7 @@ export function ManualAddForm() {
         <button
           type="submit"
           disabled={busy || refreshing}
-          className="w-full rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white disabled:opacity-60 dark:bg-accent dark:text-navy"
+          className="inline-flex h-12 w-full items-center justify-center rounded-full bg-signal px-4 py-0 text-sm leading-none font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-60 dark:text-abyss"
         >
           {busy ? "Saving..." : "Add to tracker"}
         </button>

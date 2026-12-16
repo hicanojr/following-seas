@@ -32,7 +32,7 @@ export function ResumeForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-navy px-4 py-2 text-sm font-medium text-white shadow-sm disabled:opacity-50 dark:bg-brass dark:text-navy"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-signal px-5 text-sm leading-none font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss"
         >
           {pending ? "Saving..." : "Save resume"}
         </button>

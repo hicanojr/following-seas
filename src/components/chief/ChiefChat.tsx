@@ -140,7 +140,7 @@ export function ChiefChat({
         {messages.map((m) => (
           <li key={m.id} className={m.role === "user" ? "flex justify-end" : ""}>
             {m.role === "user" ? (
-              <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-navy px-4 py-2 text-sm text-white dark:bg-accent dark:text-navy">
+              <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-abyss px-4 py-2 text-sm text-white dark:bg-abyss-2">
                 {m.content}
               </p>
             ) : (
@@ -206,12 +206,12 @@ export function ChiefChat({
               }}
               placeholder="Ask your Chief"
               disabled={!configured}
-              className="max-h-32 min-h-[2.75rem] flex-1 resize-none rounded-2xl border border-line bg-card px-4 py-2.5 text-base outline-none focus:border-brass"
+              className="max-h-32 min-h-[2.75rem] flex-1 resize-none rounded-2xl border border-line bg-card px-4 py-2.5 text-base focus:border-brass"
             />
             <button
               type="submit"
               disabled={pending || !configured || !draft.trim()}
-              className="h-11 shrink-0 rounded-full bg-navy px-4 text-sm font-medium text-white disabled:opacity-50 dark:bg-accent dark:text-navy"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-signal px-4 text-sm leading-none font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss"
             >
               Send
             </button>

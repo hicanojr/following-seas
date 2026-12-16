@@ -10,11 +10,11 @@ import { callTracker } from "./api";
 type Mode = "view" | "mark_applied" | "edit";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2 text-base outline-none focus:border-accent";
+  "mt-1 w-full rounded-xl border border-line bg-background px-3 py-2 text-base focus:border-brass";
 const smallButton =
   "rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:border-accent disabled:opacity-50";
 const primaryButton =
-  "rounded-full bg-navy px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 dark:bg-accent dark:text-navy";
+  "inline-flex items-center justify-center rounded-full bg-signal px-3 py-1.5 text-xs leading-none font-semibold text-navy disabled:opacity-50 dark:text-abyss";
 
 export function FollowUpBadge({ date, today }: { date: string | null; today: string | null }) {
   if (!date) return null;
@@ -63,7 +63,7 @@ export function ApplicationCard({ app, today }: { app: TrackedApplication; today
   const where = [job.company, job.location].filter(Boolean).join(" · ");
 
   return (
-    <article className="rounded-2xl border border-line bg-card p-4 shadow-sm">
+    <article className="lift rounded-2xl border border-line bg-card p-4 shadow-sm">
       <h3 className="font-semibold leading-snug">{job.title}</h3>
       {where && <p className="text-sm text-muted">{where}</p>}
 
@@ -77,7 +77,7 @@ export function ApplicationCard({ app, today }: { app: TrackedApplication; today
             href={job.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent underline underline-offset-2"
+            className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2"
           >
             View posting
           </a>

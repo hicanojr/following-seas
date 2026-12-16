@@ -38,7 +38,7 @@ export function QueryForm({ profileId }: { profileId: string }) {
         {state.errors.query_text ? <p className="mt-1 text-xs text-red-800 dark:text-red-300">{state.errors.query_text}</p> : null}
       </div>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button type="submit" disabled={pending} className="rounded-full bg-navy px-4 py-2 text-sm font-medium text-white shadow-sm disabled:opacity-50 dark:bg-brass dark:text-navy">
+        <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center justify-center rounded-full bg-signal px-5 text-sm leading-none font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss">
           {pending ? "Saving..." : "Add query"}
         </button>
         <p role="status" aria-live="polite" className={`text-sm ${state.status === "error" ? "text-red-800 dark:text-red-300" : "text-muted"}`}>{state.message}</p>

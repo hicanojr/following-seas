@@ -22,7 +22,7 @@ async function WriterContent() {
   const supabase = await createClient();
   if (!supabase) {
     return (
-      <EmptyState heading="Not connected yet" upcoming={[]}>
+      <EmptyState heading="Not connected yet" line="The chart room is not wired up yet." upcoming={[]}>
         <p>Supabase is not configured on this server, so the Writer has nothing to work with yet.</p>
       </EmptyState>
     );
@@ -31,9 +31,9 @@ async function WriterContent() {
   const { data: user } = await supabase.auth.getUser();
   if (!user) {
     return (
-      <EmptyState heading="Signed out" upcoming={[]}>
+      <EmptyState heading="Signed out" line="Welcome back aboard." upcoming={[]}>
         <p>
-          <Link href="/login?next=/writer" className="text-accent underline underline-offset-4">
+          <Link href="/login?next=/writer" className="-my-2.5 inline-block py-2.5 font-semibold text-accent underline underline-offset-4">
             Sign in
           </Link>{" "}
           to draft cover letters and notes.
@@ -84,7 +84,7 @@ async function WriterContent() {
         invented.
       </p>
       {jobs.length === 0 ? (
-        <EmptyState heading="No jobs to draft for" upcoming={[]}>
+        <EmptyState heading="No jobs to draft for" line="Pen and paper are ready when you are." upcoming={[]}>
           <p>
             Import or search for jobs first. Once you have postings, come here to draft a cover
             letter or note for any of them.
