@@ -9,9 +9,9 @@ import { safeNext } from "@/lib/safe-next";
 type Status = "idle" | "sending" | "sent" | "verifying" | "error";
 
 const INPUT =
-  "mt-2 w-full rounded-xl border border-line bg-background px-3 py-3 text-base outline-none focus:border-accent";
+  "mt-2 w-full rounded-xl border border-line-strong bg-background px-3 py-3 text-base transition-colors duration-150 focus:border-brass";
 const BUTTON =
-  "mt-4 w-full rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white disabled:opacity-60 dark:bg-accent dark:text-navy";
+  "mt-4 w-full rounded-full bg-navy px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-accent active:translate-y-px disabled:opacity-60 dark:bg-brass dark:text-navy dark:hover:bg-brass-ink";
 
 export function LoginForm() {
   const params = useSearchParams();
@@ -108,7 +108,7 @@ export function LoginForm() {
             setStatus("idle");
             setMessage(null);
           }}
-          className="mt-4 w-full text-sm text-muted underline"
+          className="mt-4 min-h-11 w-full text-sm text-muted underline underline-offset-4 hover:text-foreground"
         >
           Use a different email
         </button>
