@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CompassRose } from "@/components/CompassRose";
 import { CoursePlot } from "@/components/login/CoursePlot";
 import { LogLine } from "@/components/login/LogLine";
+import { NightSky } from "@/components/login/NightSky";
 import { Waves } from "@/components/login/Waves";
 import { LoginForm } from "./LoginForm";
 
@@ -44,10 +45,12 @@ export default function LoginPage() {
             <LoginForm />
           </Suspense>
         </main>
-        <div className="relative min-h-40 flex-1">
-          <CoursePlot className="absolute inset-0 m-auto h-[calc(100%-1rem)] max-h-80 w-full max-w-2xl px-3" />
+        <CoursePlot className="mx-auto mt-4 block h-36 w-full max-w-2xl px-3 sm:h-44" />
+        {/* Night falls over the sea: moon, stars, a storm brewing, and the boat on the waves. */}
+        <div className="relative mt-2 flex min-h-[21rem] flex-1 flex-col justify-end bg-[linear-gradient(to_bottom,transparent,#0b2142_22%,#050f1f_70%,#030a17)]">
+          <NightSky />
+          <Waves className="h-[calc(7.5rem+env(safe-area-inset-bottom))] shrink-0" />
         </div>
-        <Waves className="h-[calc(7.5rem+env(safe-area-inset-bottom))] shrink-0" />
       </div>
     </div>
   );

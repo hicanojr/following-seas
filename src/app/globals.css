@@ -310,6 +310,62 @@
   animation: bob 3.6s ease-in-out infinite alternate;
 }
 
+/* Night sky over the boat: twinkling stars, drifting storm clouds, a soft lightning glow */
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* One gentle pulse every 11 seconds: well under three flashes a second (WCAG 2.3.1). */
+@keyframes lightning {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  91% {
+    opacity: 0.15;
+  }
+}
+
+@utility animate-twinkle {
+  animation: twinkle 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+@utility animate-cloud-slow {
+  animation: wave-roll 45s linear infinite;
+}
+
+@utility animate-cloud-fast {
+  animation: wave-roll 24s linear infinite;
+}
+
+/* Single storm clouds that sail across the sky, each at its own pace */
+@utility animate-cloud-drift {
+  animation: cloud-drift 32s linear infinite;
+}
+
+@utility animate-lightning {
+  opacity: 0;
+  animation: lightning 11s ease-in-out 3s infinite;
+}
+
 /* Respect reduced motion everywhere */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -333,7 +389,12 @@
   .animate-wave-slow,
   .animate-wave-mid,
   .animate-wave-fast,
-  .animate-bob {
+  .animate-bob,
+  .animate-twinkle,
+  .animate-cloud-slow,
+  .animate-cloud-fast,
+  .animate-cloud-drift,
+  .animate-lightning {
     animation: none;
   }
 }
