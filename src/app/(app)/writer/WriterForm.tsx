@@ -86,7 +86,7 @@ export function WriterForm({ jobs, careerFacts }: { jobs: { id: string; title: s
       <button
         type="submit"
         disabled={pending || jobs.length === 0}
-        className={`inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold shadow-sm transition-[filter] duration-150 disabled:opacity-50 ${
+        className={`inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm leading-none font-semibold shadow-sm transition-[filter] duration-150 disabled:opacity-50 ${
           pending || jobs.length === 0
             ? "bg-line text-muted"
             : "bg-signal text-navy hover:brightness-105 dark:text-abyss"

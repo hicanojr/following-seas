@@ -11,7 +11,7 @@ type Status = "idle" | "sending" | "sent" | "verifying" | "error";
 const INPUT =
   "mt-2 w-full rounded-xl border border-line-strong bg-background px-3 py-3 text-base transition-colors duration-150 focus:border-brass";
 const BUTTON =
-  "mt-4 w-full rounded-full bg-signal px-4 py-3 text-sm font-semibold text-navy shadow-sm transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-px disabled:opacity-60 dark:text-abyss";
+  "mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-signal px-4 py-0 text-sm leading-none font-semibold text-navy shadow-sm transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-px disabled:opacity-60 dark:text-abyss";
 
 export function LoginForm() {
   const params = useSearchParams();

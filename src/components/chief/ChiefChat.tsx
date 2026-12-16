@@ -211,7 +211,7 @@ export function ChiefChat({
             <button
               type="submit"
               disabled={pending || !configured || !draft.trim()}
-              className="h-11 shrink-0 rounded-full bg-signal px-4 text-sm font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-signal px-4 text-sm leading-none font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss"
             >
               Send
             </button>

@@ -102,7 +102,7 @@ export function ProfileEditor({ profileId, values }: { profileId: string | null;
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-full bg-signal px-5 text-sm font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-signal px-5 text-sm leading-none font-semibold text-navy shadow-sm transition-[filter] duration-150 hover:brightness-105 disabled:opacity-50 dark:text-abyss"
         >
           {pending ? "Saving..." : profileId ? "Save profile" : "Create profile"}
         </button>
