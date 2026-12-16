@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CompassRose } from "@/components/CompassRose";
-import { CoursePlot } from "@/components/login/CoursePlot";
 import { LogLine } from "@/components/login/LogLine";
 import { NightSky } from "@/components/login/NightSky";
 import { Waves } from "@/components/login/Waves";
@@ -13,12 +12,18 @@ const PROMISES = ["Private to you", "Scored for fit", "You always apply yourself
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-dvh flex-1 flex-col">
-      <section className="hero-sea relative overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-20 text-center">
+    <div className="flex min-h-dvh flex-1 flex-col bg-abyss">
+      <section className="hero-sea relative overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-20 text-center [@media(max-height:740px)]:pt-[calc(env(safe-area-inset-top)+1.5rem)] [@media(max-height:740px)]:pb-16">
         <CompassRose className="animate-compass pointer-events-none absolute top-1/2 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 text-seafoam/10" />
         <div className="relative mx-auto max-w-sm">
           <LogLine />
-          <svg viewBox="0 0 64 64" width="64" height="64" className="mx-auto mt-5 text-white" aria-hidden>
+          <svg
+            viewBox="0 0 64 64"
+            width="64"
+            height="64"
+            className="mx-auto mt-5 text-white [@media(max-height:740px)]:hidden"
+            aria-hidden
+          >
             <circle cx="32" cy="32" r="27" fill="var(--abyss-2)" stroke="currentColor" strokeWidth="2" />
             <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="1" />
             <path d="M32 5v5M32 54v5M5 32h5M54 32h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -38,19 +43,22 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* The sea chart fills everything below the hero, edge to edge, down to the waves. */}
-      <div className="relative flex flex-1 flex-col bg-card-sunk bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-[size:20px_20px]">
-        <main className="relative z-10 mx-auto -mt-14 w-full max-w-sm px-5">
-          <Suspense fallback={<div className="h-40 rounded-2xl bg-card shadow-md" />}>
-            <LoginForm />
-          </Suspense>
-        </main>
-        <CoursePlot className="mx-auto mt-4 block h-36 w-full max-w-2xl px-3 sm:h-44" />
-        {/* Night falls over the sea: moon, stars, a storm brewing, and the boat on the waves. */}
-        <div className="relative mt-2 flex min-h-[21rem] flex-1 flex-col justify-end bg-[linear-gradient(to_bottom,transparent,#0b2142_22%,#050f1f_70%,#030a17)]">
+      <main className="relative z-10 mx-auto -mt-12 w-full max-w-sm px-5">
+        <Suspense fallback={<div className="h-40 rounded-2xl bg-card shadow-md" />}>
+          <LoginForm />
+        </Suspense>
+      </main>
+
+      {/*
+        The night scene fills the rest of the screen, built bottom up: the sea with the
+        boat and the plotted course along the bottom, and the sky (storm clouds, moon,
+        Big Dipper, stars) in its own region above the waterline.
+      */}
+      <div className="relative mt-5 flex min-h-[12rem] flex-1 flex-col bg-[linear-gradient(to_bottom,var(--abyss),#030a17)]">
+        <div className="relative min-h-24 flex-1">
           <NightSky />
-          <Waves className="h-[calc(7.5rem+env(safe-area-inset-bottom))] shrink-0" />
         </div>
+        <Waves className="h-[calc(6.5rem+env(safe-area-inset-bottom))] shrink-0 [@media(max-height:740px)]:h-[calc(5rem+env(safe-area-inset-bottom))]" />
       </div>
     </div>
   );

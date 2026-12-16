@@ -1,6 +1,6 @@
 /**
- * Three layers of rolling waves with a small sailboat riding them, along the
- * bottom of the sign in page. Each wave path holds two identical swells, so
+ * Three layers of rolling waves with a small sailboat riding them and the
+ * plotted course to the next post, along the bottom of the sign in page. Each wave path holds two identical swells, so
  * sliding it left by half its width loops without a seam. Decorative only;
  * everything holds still under prefers-reduced-motion.
  */
@@ -28,8 +28,35 @@ export function Waves({ className = "" }: { className?: string }) {
         </svg>
       ))}
 
+      {/* The plotted course: a dotted line from the boat over the water to the next post */}
+      <div className="animate-course-reveal absolute inset-0">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <path
+            d="M24 40 Q 56 6 88 30"
+            fill="none"
+            stroke="var(--signal)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray="0.5 8"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <div className="absolute right-[6%] bottom-[50%] flex flex-col items-center">
+          <span className="mb-1 text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap text-white">Next post</span>
+          <svg viewBox="0 0 24 24" className="h-5 w-5">
+            <path
+              d="M12 1.5 14.9 8 22 8.7 16.6 13.4 18.2 20.4 12 16.7 5.8 20.4 7.4 13.4 2 8.7 9.1 8Z"
+              fill="var(--signal)"
+              stroke="#030a17"
+              strokeWidth="1"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
       {/* Sailboat riding between the middle and front swells */}
-      <div className="absolute bottom-[42%] left-[18%] w-16 sm:left-[30%] sm:w-20">
+      <div className="absolute bottom-[38%] left-[8%] w-14 sm:left-[18%] sm:w-16">
         <svg viewBox="0 0 64 56" className="animate-bob block h-auto w-full">
           <path d="M33 4v38" stroke="#e6edf5" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M33 6 33 4 40 6.5 33 9Z" fill="var(--signal)" />

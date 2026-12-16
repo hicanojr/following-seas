@@ -264,17 +264,18 @@
   animation: compass-settle 1.2s var(--ease-helm) both;
 }
 
-/* The course line on the sign in chart draws itself once */
-@keyframes course-draw {
+@keyframes course-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
   to {
-    stroke-dashoffset: 0;
+    clip-path: inset(0 0 0 0);
   }
 }
 
-@utility animate-course {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: course-draw 2.4s var(--ease-helm) 0.5s forwards;
+/* The dotted course over the water draws itself once, from the boat to the next post */
+@utility animate-course-reveal {
+  animation: course-reveal 2.4s var(--ease-helm) 0.6s both;
 }
 
 /* Rolling waves and a bobbing sailboat along the bottom of the sign in page */
@@ -381,9 +382,8 @@
     transform: none;
   }
 
-  .animate-course {
+  .animate-course-reveal {
     animation: none;
-    stroke-dashoffset: 0;
   }
 
   .animate-wave-slow,

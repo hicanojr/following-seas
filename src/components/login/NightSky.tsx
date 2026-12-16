@@ -1,8 +1,9 @@
 /**
- * The night sky above the sailboat at the bottom of the sign in page: a crescent moon, the Big Dipper with its
+ * The night sky above the waterline on the sign in page: a crescent moon, the Big Dipper with its
  * pointer stars leading to Polaris, a scatter of faint stars, and storm clouds
  * rolling along the top and drifting across the sky, with a soft, occasional glow of lightning (one gentle
  * pulse every 11 seconds, far below the WCAG limit of three flashes a second).
+ * It fills its parent, the sky region above the waves, so nothing drops into the sea.
  * Decorative only; everything holds still under prefers-reduced-motion.
  */
 
@@ -20,9 +21,9 @@ const POLARIS = { x: 88, y: 24, r: 2.3 };
 
 // Scattered background stars as fractions of the sky, so they spread at any width.
 const SCATTER = [
-  [6, 34], [14, 52], [22, 30], [31, 44], [38, 26], [46, 50], [55, 36], [61, 24],
-  [68, 48], [74, 30], [83, 52], [91, 40], [96, 26], [4, 56], [27, 56], [50, 58],
-  [72, 56], [88, 58], [18, 40], [42, 38], [78, 40],
+  [6, 34], [14, 62], [22, 30], [31, 50], [38, 26], [46, 74], [55, 40], [61, 24],
+  [68, 66], [74, 30], [83, 88], [91, 46], [96, 26], [4, 80], [27, 86], [50, 92],
+  [36, 70], [60, 84], [18, 46], [42, 40], [78, 56],
 ];
 
 // A cloud bank that repeats exactly once across its width, so a -50% slide loops cleanly.
@@ -50,29 +51,73 @@ export function NightSky() {
         ))}
       </svg>
 
-      {/* Crescent moon with a soft halo, top left */}
+      {/* Loose storm clouds sailing across the sky at different speeds */}
+      {[
+        { top: "top-[38%]", width: "w-32", duration: "34s", delay: "-6s", fill: "#1c2b44", opacity: 0.85 },
+        { top: "top-[62%]", width: "w-20", duration: "22s", delay: "-15s", fill: "#2a3d5c", opacity: 0.7 },
+        { top: "top-[18%]", width: "w-28", duration: "48s", delay: "-30s", fill: "#14223a", opacity: 0.85 },
+      ].map((c) => (
+        <svg
+          key={c.top}
+          viewBox="0 0 120 40"
+          className={`animate-cloud-drift absolute left-0 ${c.top} ${c.width} h-auto`}
+          style={{ animationDuration: c.duration, animationDelay: c.delay }}
+        >
+          <path
+            d="M10 34C2 34 0 24 8 21 6 11 18 7 25 13 29 3 45 2 50 12 56 5 70 6 72 16 82 10 96 14 96 24 106 22 116 28 110 34Z"
+            fill={c.fill}
+            fillOpacity={c.opacity}
+          />
+        </svg>
+      ))}
+
+      {/* Storm clouds along the top, with a soft lightning glow */}
+      <div className="absolute inset-x-0 top-0 h-12 overflow-hidden">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="animate-cloud-slow absolute inset-y-0 left-0 h-full w-[200%]">
+          <path d={CLOUDS_BACK} fill="#1c2b44" fillOpacity=".85" />
+        </svg>
+        <svg viewBox="0 0 400 80" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <defs>
+            <radialGradient id="storm-glow" cx="0.5" cy="0.4" r="0.5">
+              <stop offset="0" stopColor="#dfe9f5" stopOpacity=".55" />
+              <stop offset="1" stopColor="#dfe9f5" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="270" cy="34" rx="70" ry="30" fill="url(#storm-glow)" className="animate-lightning" />
+          <path
+            d="M272 42 266 54 272 54 264 70"
+            fill="none"
+            stroke="#eef4fb"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="animate-lightning"
+          />
+        </svg>
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="animate-cloud-fast absolute inset-y-0 left-0 h-full w-[200%]">
+          <path d={CLOUDS_FRONT} fill="#020814" fillOpacity=".92" />
+        </svg>
+      </div>
+      {/* Crescent moon with a soft halo, drawn above the clouds so it always shows */}
       <svg
         viewBox="0 0 80 80"
-        className="absolute top-16 left-[6%] w-14 sm:left-[14%] sm:w-20"
+        className="absolute top-[30%] left-[7%] h-14 w-14 sm:left-[14%] sm:h-20 sm:w-20"
       >
         <defs>
           <radialGradient id="moon-halo">
             <stop offset="0" stopColor="#f4efe1" stopOpacity=".35" />
             <stop offset="1" stopColor="#f4efe1" stopOpacity="0" />
           </radialGradient>
-          <mask id="moon-cut">
-            <rect width="80" height="80" fill="#fff" />
-            <circle cx="49" cy="33" r="17" fill="#000" />
-          </mask>
         </defs>
         <circle cx="40" cy="40" r="38" fill="url(#moon-halo)" />
-        <circle cx="40" cy="40" r="18" fill="#f4efe1" mask="url(#moon-cut)" />
+        {/* Crescent: the lit edge of an r18 disc, less a second r17 disc offset up and right */}
+        <path d="M35.59 22.55A18 18 0 1 0 55.83 48.57 17 17 0 0 1 35.59 22.55Z" fill="#f4efe1" />
       </svg>
 
       {/* Big Dipper, with the pointer stars leading to Polaris, top right */}
       <svg
         viewBox="0 0 120 120"
-        className="absolute top-12 right-[4%] w-28 sm:right-[14%] sm:w-36"
+        className="absolute top-[8%] right-[5%] h-24 w-24 sm:right-[14%] sm:h-36 sm:w-36"
       >
         <path
           d={`M${DIPPER.map((s) => `${s.x} ${s.y}`).join(" L")} L${DIPPER[3].x} ${DIPPER[3].y}`}
@@ -109,53 +154,6 @@ export function NightSky() {
         />
       </svg>
 
-      {/* Loose storm clouds sailing across the sky at different speeds */}
-      {[
-        { top: "top-20", width: "w-36", duration: "34s", delay: "-6s", fill: "#1c2b44", opacity: 0.9 },
-        { top: "top-32", width: "w-24", duration: "22s", delay: "-15s", fill: "#2a3d5c", opacity: 0.75 },
-        { top: "top-14", width: "w-28", duration: "48s", delay: "-30s", fill: "#14223a", opacity: 0.85 },
-      ].map((c) => (
-        <svg
-          key={c.top}
-          viewBox="0 0 120 40"
-          className={`animate-cloud-drift absolute left-0 ${c.top} ${c.width} h-auto`}
-          style={{ animationDuration: c.duration, animationDelay: c.delay }}
-        >
-          <path
-            d="M10 34C2 34 0 24 8 21 6 11 18 7 25 13 29 3 45 2 50 12 56 5 70 6 72 16 82 10 96 14 96 24 106 22 116 28 110 34Z"
-            fill={c.fill}
-            fillOpacity={c.opacity}
-          />
-        </svg>
-      ))}
-
-      {/* Storm clouds along the top, with a soft lightning glow */}
-      <div className="absolute inset-x-0 top-0 h-16 overflow-hidden">
-        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="animate-cloud-slow absolute inset-y-0 left-0 h-full w-[200%]">
-          <path d={CLOUDS_BACK} fill="#1c2b44" fillOpacity=".85" />
-        </svg>
-        <svg viewBox="0 0 400 80" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-          <defs>
-            <radialGradient id="storm-glow" cx="0.5" cy="0.4" r="0.5">
-              <stop offset="0" stopColor="#dfe9f5" stopOpacity=".55" />
-              <stop offset="1" stopColor="#dfe9f5" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <ellipse cx="270" cy="34" rx="70" ry="30" fill="url(#storm-glow)" className="animate-lightning" />
-          <path
-            d="M272 42 266 54 272 54 264 70"
-            fill="none"
-            stroke="#eef4fb"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="animate-lightning"
-          />
-        </svg>
-        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="animate-cloud-fast absolute inset-y-0 left-0 h-full w-[200%]">
-          <path d={CLOUDS_FRONT} fill="#020814" fillOpacity=".92" />
-        </svg>
-      </div>
     </div>
   );
 }
