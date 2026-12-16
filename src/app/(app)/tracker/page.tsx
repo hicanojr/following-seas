@@ -60,7 +60,8 @@ async function TrackerContent() {
     <div className="space-y-4">
       {applications.length === 0 ? (
         <EmptyState
-          heading="Nothing tracked yet" line="Your logbook is open and ready."
+          heading="Nothing tracked yet"
+          line="Your logbook is open and ready."
           upcoming={[
             "Saved, applied, interview, offer, and closed",
             "The date you applied and when to follow up",

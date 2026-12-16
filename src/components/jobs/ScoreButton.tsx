@@ -57,7 +57,7 @@ export function ScoreButton({ profileId, disabled }: { profileId: string; disabl
         type="button"
         onClick={score}
         disabled={busy || disabled}
-        className="rounded-full bg-navy px-4 py-2 text-sm font-medium text-white shadow-sm disabled:opacity-50 dark:bg-brass dark:text-navy"
+        className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-accent active:translate-y-px disabled:opacity-50 dark:bg-brass dark:text-navy dark:hover:bg-brass-ink"
       >
         {busy ? "Scoring..." : "Score new jobs"}
       </button>

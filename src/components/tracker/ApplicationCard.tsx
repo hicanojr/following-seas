@@ -63,7 +63,7 @@ export function ApplicationCard({ app, today }: { app: TrackedApplication; today
   const where = [job.company, job.location].filter(Boolean).join(" · ");
 
   return (
-    <article className="rounded-2xl border border-line bg-card p-4 shadow-sm">
+    <article className="lift rounded-2xl border border-line bg-card p-4 shadow-sm">
       <h3 className="font-semibold leading-snug">{job.title}</h3>
       {where && <p className="text-sm text-muted">{where}</p>}
 

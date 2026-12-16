@@ -268,7 +268,7 @@ function StatsCard({ stats }: { stats: ShortlistStats }) {
 }
 
 const QUALITY_TONE: Record<string, string> = {
-  good: "border-emerald-700/40 bg-emerald-700/10 text-emerald-800 dark:text-emerald-300",
+  good: "border-fit-strong/40 bg-fit-strong/10 text-fit-strong",
   mixed: "border-brass/60 bg-brass/10",
   noise: "border-red-700/30 bg-red-700/5 text-red-800 dark:text-red-300",
   untested: "border-line text-muted",

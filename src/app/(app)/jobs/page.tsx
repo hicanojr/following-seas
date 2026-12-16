@@ -45,7 +45,7 @@ function salaryLabel(job: { salary_text: string | null; salary_min: number | nul
 
 function ImportLink() {
   return (
-    <Link href="/jobs/import" className="text-sm font-medium text-accent underline underline-offset-4">
+    <Link href="/jobs/import" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline decoration-brass/60 decoration-2 underline-offset-4 hover:decoration-brass">
       Import jobs
     </Link>
   );
@@ -88,7 +88,8 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
   if (!profiles || profiles.length === 0) {
     return (
       <EmptyState
-        heading="No search profiles yet" line="Every voyage starts with a heading."
+        heading="No search profiles yet"
+        line="Every voyage starts with a heading."
         upcoming={[
           "A fit score from 1 to 10 with a one-line reason",
           "Requirements met, gaps, and unmet must-haves",
@@ -216,8 +217,10 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
                 key={p.id}
                 href={`/jobs?profile=${encodeURIComponent(p.id)}`}
                 aria-current={current ? "page" : undefined}
-                className={`rounded-full border px-3 py-1 text-sm ${
-                  current ? "border-foreground bg-foreground text-background" : "border-line text-muted hover:text-foreground"
+                className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm transition-colors duration-150 ${
+                  current
+                    ? "border-navy bg-navy font-semibold text-white dark:border-brass dark:bg-brass dark:text-navy"
+                    : "border-line-strong bg-card text-muted hover:text-foreground"
                 }`}
               >
                 {p.name}
@@ -247,7 +250,8 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
       {scored.length === 0 ? (
         <EmptyState
-          heading="No scored jobs yet" line="Nothing on the horizon yet."
+          heading="No scored jobs yet"
+          line="Nothing on the horizon yet."
           upcoming={[
             "Imported results from Indeed and ZipRecruiter",
             "A fit score from 1 to 10 with the reason, gaps, and any deal-breaker",
@@ -270,14 +274,20 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
                     <Link
                       href={hrefFor(v.key)}
                       aria-current={current ? "page" : undefined}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors duration-150 ${
                         current
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-line text-muted hover:text-foreground"
+                          ? "border-navy bg-navy font-semibold text-white dark:border-brass dark:bg-brass dark:text-navy"
+                          : "border-line-strong bg-card text-muted hover:text-foreground"
                       }`}
                     >
                       {v.label}
-                      <span className={current ? "opacity-80" : "text-xs"}>{groups[v.key].length}</span>
+                      <span
+                        className={`rounded-full px-1.5 text-xs tabular-nums ${
+                          current ? "bg-white/15 dark:bg-navy/15" : "bg-card-sunk"
+                        }`}
+                      >
+                        {groups[v.key].length}
+                      </span>
                     </Link>
                   </li>
                 );
