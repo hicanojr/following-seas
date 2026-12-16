@@ -49,6 +49,8 @@ export interface ChiefInput {
   /** The person's local date, YYYY-MM-DD. */
   today: string;
   history?: ChatTurn[];
+  /** Text block about the person, from their resume. Goes in the user turn so the system prompt stays cacheable. */
+  personContext?: string;
 }
 
 const TIMEOUT_REPLY = "I ran out of time on that one. Here is what I have so far; ask again to pick up where I left off.";
@@ -92,8 +94,9 @@ export function buildRequest(model: string, messages: Anthropic.Beta.Messages.Be
   };
 }
 
-function userTurn(message: string, today: string): string {
-  return `<context>Today is ${today}.</context>\n\n${message}`;
+function userTurn(message: string, today: string, personContext?: string): string {
+  const about = personContext?.trim() ? `\n<person>\n${personContext.trim()}\n</person>` : "";
+  return `<context>Today is ${today}.</context>${about}\n\n${message}`;
 }
 
 export async function runChief(input: ChiefInput, deps: ChiefDeps): Promise<ChiefReply> {
@@ -118,7 +121,7 @@ export async function runChief(input: ChiefInput, deps: ChiefDeps): Promise<Chie
   while (history.length && history[0].role !== "user") history.shift();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
     ...history.map((t) => ({ role: t.role, content: t.content })),
-    { role: "user", content: userTurn(input.message, input.today) },
+    { role: "user", content: userTurn(input.message, input.today, input.personContext) },
   ];
 
   const reply = (text: string, stopped: ChiefReply["stopped"]): ChiefReply => ({

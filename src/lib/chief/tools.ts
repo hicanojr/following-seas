@@ -12,6 +12,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { assertAllowed, type AllowedAction } from "@/lib/gates";
 import { isJobSpySource, jobSpySourceLabel } from "@/lib/jobs/types";
+import { personContext } from "@/lib/resume/person";
 import { isIsoDate } from "@/lib/tracker/dates";
 import { buildDraft, DRAFT_KINDS, DRAFT_NOTICE } from "./drafts";
 import { JOB_FILTERS, type ChiefDraft, type ChiefJob, type ChiefServices } from "./types";
@@ -319,7 +320,8 @@ export const CHIEF_TOOLS = [
       const job = await ctx.services.getJobForDraft(input.job_id);
       if (!job) throw new ToolRefusal("That job was not found.");
       const facts = input.kind === "cover_letter" ? await ctx.services.getCareerFacts() : null;
-      const draft = buildDraft(input.kind, job, facts ?? undefined);
+      const parsed = ctx.services.getParsedResume ? await ctx.services.getParsedResume() : null;
+      const draft = buildDraft(input.kind, job, facts ?? undefined, personContext(parsed));
       ctx.collected.drafts.push(draft);
       return { label: draft.label, sent: false, notice: DRAFT_NOTICE, text: draft.text };
     },

@@ -8,6 +8,7 @@ import { appendMessage, loadConversation } from "@/lib/chief/history";
 import { supabaseChiefLogger, supabaseChiefServices } from "@/lib/chief/services";
 import type { ChatTurn } from "@/lib/chief/types";
 import { jsonError, requireUser } from "@/lib/shortlist/server";
+import { chiefContextBlock, personContext } from "@/lib/resume/person";
 import { isIsoDate, localIsoDate } from "@/lib/tracker/dates";
 
 export const maxDuration = 60;
@@ -59,9 +60,18 @@ export async function POST(request: Request) {
 
   await appendMessage(supabase, { userId: user.id, conversationId, role: "user", content: message });
 
+  let aboutPerson = "";
+  try {
+    const { data } = await supabase.from("resumes").select("parsed").maybeSingle();
+    const parsedResume = data?.parsed && typeof data.parsed === "object" && !Array.isArray(data.parsed) ? (data.parsed as Record<string, unknown>) : null;
+    aboutPerson = chiefContextBlock(personContext(parsedResume));
+  } catch (err) {
+    console.error("chief resume context failed", err);
+  }
+
   try {
     const result = await runChief(
-      { userId: user.id, message, today, history },
+      { userId: user.id, message, today, history, personContext: aboutPerson },
       {
         client,
         model: chiefModel(),

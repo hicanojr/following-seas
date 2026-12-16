@@ -13,6 +13,7 @@ import { z } from "zod";
 import { assertAllowed } from "@/lib/gates";
 import type { JobRow, ProfileRow, ScoreResult } from "@/lib/jobs/types";
 import { dedupeList, formatUsd } from "./prechecks";
+import { UNCONFIRMED_FIT_CAP, guardRequirementsMet } from "./evidence";
 import { renderParsedResume, type ParsedResume } from "@/lib/resume/parsed";
 import type { CareerFacts, PrecheckResult } from "./types";
 
@@ -40,6 +41,7 @@ Rules you must follow:
 - Use only the career facts provided. Never invent experience, numbers, titles, employers, credentials, or dates.
 - A parsed resume, when one is attached, is a cached extraction of the resume the person supplied. Reuse it. Do not add facts that are not written there or in the career facts.
 - When you are unsure whether the person meets a requirement, list it as a gap. Do not guess in their favor.
+- Degrees, certifications, doctoral credentials, and P&L or budget experience count as met only when the career facts or the parsed resume name them. If they are not named, list the requirement as a gap, not as met.
 - requirements_met lists only requirements the posting states that the career facts clearly support. Quote the requirement briefly.
 - gaps lists requirements the career facts do not show, plus open questions (unclear pay, setting, schedule, contract status).
 - must_haves_met lists only must-haves, copied exactly from the list you are given, that the posting clearly confirms. Leave out any you cannot confirm.
@@ -214,7 +216,12 @@ export async function callScoringModel(
  * survive; every must-have not confirmed by the posting or the model is listed
  * as unmet; deal-breakers and hard gaps cap the fit.
  */
-export function mergeResult(pre: PrecheckResult, modelScore: ModelScore): ScoreResult {
+export function mergeResult(pre: PrecheckResult, modelScore: ModelScore, evidence?: string): ScoreResult {
+  // With no evidence text supplied (older callers), claims pass through unchanged.
+  const guarded =
+    evidence === undefined
+      ? { met: modelScore.requirements_met, unconfirmed: [] as string[] }
+      : guardRequirementsMet(modelScore.requirements_met, evidence);
   const allowed = new Map(pre.unconfirmed_must_haves.map((m) => [m.toLowerCase(), m]));
   const modelConfirmed = new Set(
     modelScore.must_haves_met.map((m) => m.trim().toLowerCase()).filter((m) => allowed.has(m)),
@@ -223,6 +230,7 @@ export function mergeResult(pre: PrecheckResult, modelScore: ModelScore): ScoreR
   const confirmedByModel = pre.unconfirmed_must_haves.filter((m) => modelConfirmed.has(m.toLowerCase()));
 
   let fit = clampFit(modelScore.fit);
+  if (guarded.unconfirmed.length > 0) fit = Math.min(fit, UNCONFIRMED_FIT_CAP);
   if (pre.hard_gaps.length > 0) fit = Math.min(fit, HARD_GAP_FIT_CAP);
   if (pre.deal_breaker_hit) fit = Math.min(fit, DEAL_BREAKER_FIT_CAP);
 
@@ -236,9 +244,9 @@ export function mergeResult(pre: PrecheckResult, modelScore: ModelScore): ScoreR
     requirements_met: dedupeList([
       ...pre.requirements_met,
       ...confirmedByModel.map((m) => `Must-have: ${m}`),
-      ...modelScore.requirements_met,
+      ...guarded.met,
     ]),
-    gaps: dedupeList([...pre.gaps, ...modelScore.gaps]),
+    gaps: dedupeList([...pre.gaps, ...modelScore.gaps, ...guarded.unconfirmed]),
     unmet_must_haves: dedupeList([...pre.unmet_must_haves, ...stillUnmet]),
     deal_breaker_hit: pre.deal_breaker_hit,
   };

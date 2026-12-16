@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { buildDraft, type DraftKind } from "@/lib/chief/drafts";
+import { personContext } from "@/lib/resume/person";
 
 const Id = z.uuid();
 
@@ -65,6 +66,12 @@ export async function generateDraft(
     }
   }
 
+  const { data: resumeRow } = await supabase.from("resumes").select("parsed").maybeSingle();
+  const parsedResume =
+    resumeRow?.parsed && typeof resumeRow.parsed === "object" && !Array.isArray(resumeRow.parsed)
+      ? (resumeRow.parsed as Record<string, unknown>)
+      : null;
+
   const draft = buildDraft(
     kind as DraftKind,
     {
@@ -74,7 +81,8 @@ export async function generateDraft(
       url: typeof job.url === "string" ? job.url : null,
       application: null,
     },
-    facts
+    facts,
+    personContext(parsedResume),
   );
 
   return {

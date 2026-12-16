@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { resumeContentHash } from "@/lib/resume/hash";
 import { parseQueryForm, queryFormInput } from "@/lib/queries/form";
+import { suggestProfiles } from "@/lib/onboarding/suggest-profiles";
+import { isAccent } from "@/lib/theme/accent";
 import { formInput, parseProfileForm } from "@/lib/shortlist/profile-form";
 import { createClient } from "@/lib/supabase/server";
 
@@ -131,6 +133,54 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   await audit(supabase, "profile_update", "profiles", id.data, { fields: Object.keys(parsed.value) });
   refresh();
   return { status: "saved", message: "Saved.", errors: {} };
+}
+
+/**
+ * Create a profile from a resume suggestion. The suggestion is rebuilt on the
+ * server from the person's own stored resume; the form only names which one.
+ * Nothing client-sent becomes profile content.
+ */
+export async function approveSuggestedProfile(formData: FormData): Promise<void> {
+  const s = await session();
+  if ("error" in s) return;
+  const { supabase } = s;
+  const key = String(formData.get("key") ?? "");
+  if (!key || key.length > 120) return;
+
+  const { data: resume } = await supabase.from("resumes").select("parsed").maybeSingle();
+  const stored = resume?.parsed;
+  const parsedResume = stored && typeof stored === "object" && !Array.isArray(stored) ? (stored as Record<string, unknown>) : null;
+  const { data: names } = await supabase.from("profiles").select("name").is("deleted_at", null);
+  const existing = (names ?? []).map((r: { name: unknown }) => String(r.name ?? ""));
+
+  const suggestion = suggestProfiles(parsedResume, existing).find((x) => x.key === key);
+  if (!suggestion) return;
+  const parsed = parseProfileForm(suggestion.form);
+  if (!parsed.ok) return;
+
+  const { data, error } = await supabase.from("profiles").insert(parsed.value).select("id").single();
+  if (error || !data) {
+    console.error("suggested profile insert failed", error?.message);
+    return;
+  }
+  await audit(supabase, "profile_create_from_resume", "profiles", data.id as string, { name: parsed.value.name, key });
+  redirect(`/profiles?profile=${encodeURIComponent(data.id as string)}`);
+}
+
+/** Save the person's link accent. The value must be one of the fixed keys. */
+export async function setAccent(formData: FormData): Promise<void> {
+  const s = await session();
+  if ("error" in s) return;
+  const { supabase, userId } = s;
+  const accent = formData.get("accent");
+  if (!isAccent(accent)) return;
+  const { error } = await supabase.from("user_settings").upsert({ user_id: userId, accent }, { onConflict: "user_id" });
+  if (error) {
+    console.error("accent save failed", error.message);
+    return;
+  }
+  await audit(supabase, "accent_set", "user_settings", userId, { accent });
+  refresh();
 }
 
 /** Soft delete: sets deleted_at. Profiles are never hard-deleted. */

@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/EmptyState";
 import { profileToFormInput, type ProfileFormInput } from "@/lib/shortlist/profile-form";
 import { MIN_AGREEMENT, shortlistStats, type DecisionHistoryItem, type ShortlistStats } from "@/lib/shortlist/stats";
+import { suggestProfiles } from "@/lib/onboarding/suggest-profiles";
 import { createClient } from "@/lib/supabase/server";
-import { setQueryRetired } from "./actions";
+import { ACCENTS, ACCENT_LABEL, DEFAULT_ACCENT, isAccent } from "@/lib/theme/accent";
+import { approveSuggestedProfile, setAccent, setQueryRetired } from "./actions";
 import { DeleteProfile } from "./DeleteProfile";
 import { ProfileEditor } from "./ProfileEditor";
 import { QueryForm } from "./QueryForm";
@@ -84,6 +86,8 @@ async function ProfilesContent({ searchParams }: { searchParams: SearchParams })
   return (
     <div className="space-y-6">
       <ResumeCard />
+      <AccentPicker />
+      <SuggestedProfiles existingNames={profiles.map((p) => String(p.name ?? ""))} />
       <nav aria-label="Your profiles" className="-mx-1 flex flex-wrap gap-2">
         {profiles.map((p) => {
           const current = p.id === profile?.id;
@@ -388,6 +392,75 @@ function QueryLibrary({ profileId, queries }: { profileId: string; queries: Reco
           })}
         </ul>
       )}
+    </section>
+  );
+}
+
+async function SuggestedProfiles({ existingNames }: { existingNames: string[] }) {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase.from("resumes").select("parsed").maybeSingle();
+  const stored = data?.parsed;
+  const parsed = stored && typeof stored === "object" && !Array.isArray(stored) ? (stored as Record<string, unknown>) : null;
+  const suggestions = suggestProfiles(parsed, existingNames);
+  if (suggestions.length === 0) return null;
+  return (
+    <section className={card} aria-labelledby="suggested-heading">
+      <h2 id="suggested-heading" className="text-lg font-semibold">
+        Suggested from your resume
+      </h2>
+      <p className="mt-1 text-sm text-muted">
+        Built only from titles, location and credentials written on your resume. Pay, must-haves and deal-breakers stay
+        empty for you to set. Nothing is created until you add it.
+      </p>
+      <ul className="mt-4 space-y-3">
+        {suggestions.map((s) => (
+          <li key={s.key} className="rounded-xl border border-line bg-card-sunk p-3">
+            <p className="font-semibold">{s.name}</p>
+            <p className="mt-0.5 text-xs text-muted">{s.basis}</p>
+            <p className="mt-2 text-sm">{s.form.target_titles.split("\n").join(", ")}</p>
+            <form action={approveSuggestedProfile} className="mt-3">
+              <input type="hidden" name="key" value={s.key} />
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold hover:border-foreground"
+              >
+                Add this profile
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function AccentPicker() {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase.from("user_settings").select("accent").maybeSingle();
+  const current = isAccent(data?.accent) ? data.accent : DEFAULT_ACCENT;
+  return (
+    <section className={card} aria-labelledby="accent-heading">
+      <h2 id="accent-heading" className="text-lg font-semibold">
+        Link color
+      </h2>
+      <form action={setAccent} className="mt-3 flex flex-wrap gap-2">
+        {ACCENTS.map((a) => (
+          <button
+            key={a}
+            type="submit"
+            name="accent"
+            value={a}
+            aria-pressed={a === current}
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm ${
+              a === current ? "border-foreground bg-foreground text-background" : "border-line text-muted hover:text-foreground"
+            }`}
+          >
+            {ACCENT_LABEL[a]}
+          </button>
+        ))}
+      </form>
     </section>
   );
 }

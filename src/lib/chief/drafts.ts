@@ -8,6 +8,7 @@
 
 import { formatDate } from "@/lib/tracker/dates";
 import type { CareerFacts } from "@/lib/scoring/types";
+import type { PersonContext } from "@/lib/resume/person";
 import type { ChiefDraft, JobForDraft } from "./types";
 
 export const DRAFT_KINDS = ["follow_up_email", "thank_you", "cover_letter"] as const;
@@ -25,8 +26,15 @@ function factsSection(label: string, facts: CareerFacts | null, key: keyof Caree
   return [label, ...value.split("\n").map((line) => `- ${line.trim()}`).filter((l) => l.length > 2), ""];
 }
 
-export function buildDraft(kind: DraftKind, job: JobForDraft, facts: CareerFacts | null = null): ChiefDraft {
+export function buildDraft(
+  kind: DraftKind,
+  job: JobForDraft,
+  facts: CareerFacts | null = null,
+  person: PersonContext | null = null,
+): ChiefDraft {
   const role = roleLine(job);
+  // The name comes from the resume only. Without one, a bracket marks the gap.
+  const signName = person?.name ?? "[Your name]";
   const applied = job.application?.applied_on ? formatDate(job.application.applied_on) : null;
 
   let text: string;
@@ -45,7 +53,7 @@ export function buildDraft(kind: DraftKind, job: JobForDraft, facts: CareerFacts
       "Thank you for your time and consideration.",
       "",
       "Best regards,",
-      "[Your name]",
+      signName,
       "[Your phone or email]",
     ].join("\n");
   } else if (kind === "thank_you") {
@@ -61,7 +69,7 @@ export function buildDraft(kind: DraftKind, job: JobForDraft, facts: CareerFacts
       "I remain very interested in the position and look forward to hearing about next steps.",
       "",
       "Best regards,",
-      "[Your name]",
+      signName,
     ].join("\n");
   } else {
     // cover_letter
@@ -79,13 +87,17 @@ export function buildDraft(kind: DraftKind, job: JobForDraft, facts: CareerFacts
     const credLines = factsSection("My background includes:", facts, "credentials");
     const expLines = factsSection("My experience includes:", facts, "experience");
     lines.push(...credLines, ...expLines);
+    // Highlights are copied word for word from the person's resume, never reworded.
+    if (person && person.highlights.length > 0) {
+      lines.push("From my resume:", ...person.highlights.map((h) => `- ${h}`), "");
+    }
 
     lines.push(`What draws me to ${job.company || "this role"} is the chance to apply my background to work that matters. I would welcome the opportunity to discuss how my skills and experience align with your needs.`);
     lines.push("");
     lines.push("Thank you for your time and consideration.");
     lines.push("");
     lines.push("Sincerely,");
-    lines.push("[Your name]");
+    lines.push(signName);
     lines.push("[Your phone or email]");
 
     text = lines.join("\n");

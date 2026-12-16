@@ -8,6 +8,7 @@ import { ScoreBadge } from "@/components/ScoreBadge";
 import { FollowUpsCard } from "@/components/tracker/FollowUpsCard";
 import { buildBrief, briefWindowStart, STRONG_FIT, type Brief, type BriefJob } from "@/lib/brief/build";
 import { dailyRunEnabled, latestBrief, loadBriefInput } from "@/lib/brief/load";
+import { greetingFor, personContext } from "@/lib/resume/person";
 import { createClient } from "@/lib/supabase/server";
 import { capitalizeFirst } from "@/lib/text";
 import { loadApplications } from "@/lib/tracker/load";
@@ -59,6 +60,7 @@ async function BriefContent() {
   if (!data.user) return <NoBrief />;
   const userId = data.user.id;
 
+  const who = await loadWho(supabase);
   const loaded = await loadPageBrief(supabase, userId);
   if (loaded.state === "error") {
     return (
@@ -82,6 +84,7 @@ async function BriefContent() {
 
   return (
     <>
+      <Greeting who={who} />
       <Headline brief={brief} />
 
       <JobSection
@@ -422,4 +425,29 @@ async function FollowUpsDue() {
   const loaded = await loadApplications();
   if (loaded.state !== "ok" || loaded.applications.length === 0) return null;
   return <FollowUpsCard applications={loaded.applications} showTrackerLink />;
+}
+
+interface Who {
+  greeting: string;
+  line: string | null;
+}
+
+async function loadWho(supabase: SupabaseClient): Promise<Who> {
+  try {
+    const { data } = await supabase.from("resumes").select("parsed").maybeSingle();
+    const parsed = data?.parsed && typeof data.parsed === "object" && !Array.isArray(data.parsed) ? (data.parsed as Record<string, unknown>) : null;
+    const ctx = personContext(parsed);
+    return { greeting: greetingFor(ctx), line: ctx.headline ?? ctx.currentTitle };
+  } catch {
+    return { greeting: greetingFor(personContext(null)), line: null };
+  }
+}
+
+function Greeting({ who }: { who: Who }) {
+  return (
+    <p className="text-sm text-muted">
+      <span className="font-semibold text-foreground">{who.greeting}.</span>
+      {who.line ? ` ${who.line}` : ""}
+    </p>
+  );
 }

@@ -119,6 +119,8 @@ export interface ChiefServices {
   trackerSummary(): Promise<TrackerSummary>;
   followUps(today: string): Promise<FollowUpSummary>;
   getCareerFacts(): Promise<{ credentials: string; experience: string; other: string } | null>;
+  /** The cached parsed resume, if any. Optional so older callers and tests keep working. */
+  getParsedResume?(): Promise<Record<string, unknown> | null>;
   getJobForDraft(jobId: string): Promise<JobForDraft | null>;
   markApplied(jobId: string, appliedOn: string, today: string): Promise<AppliedEntry>;
 }

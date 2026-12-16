@@ -79,3 +79,18 @@ describe("drafts", () => {
     expect(DRAFT_NOTICE).toContain("Not sent");
   });
 });
+describe("drafts with resume context", () => {
+  const job = { id: "j1", title: "Lab Director", company: "Acme", url: null, application: null };
+  const person = { name: "Hector Cano", firstName: "Hector", headline: null, location: null, credentials: [], currentTitle: null, currentOrganization: null, highlights: ["Led 40 staff"] };
+
+  it("signs with the resume name and quotes highlights word for word", () => {
+    const d = buildDraft("cover_letter", job, null, person);
+    expect(d.text).toContain("Hector Cano");
+    expect(d.text).toContain("- Led 40 staff");
+    expect(d.text).not.toContain("[Your name]");
+  });
+
+  it("keeps the bracket when the resume has no name", () => {
+    expect(buildDraft("thank_you", job).text).toContain("[Your name]");
+  });
+});
