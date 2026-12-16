@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CompassRose } from "@/components/CompassRose";
+import { CoursePlot } from "@/components/login/CoursePlot";
+import { LogLine } from "@/components/login/LogLine";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -10,10 +12,11 @@ const PROMISES = ["Private to you", "Scored for fit", "You always apply yourself
 export default function LoginPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <section className="hero-sea relative overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-24 text-center">
+      <section className="hero-sea relative overflow-hidden px-6 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-24 text-center">
         <CompassRose className="animate-compass pointer-events-none absolute top-1/2 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 text-seafoam/10" />
         <div className="relative mx-auto max-w-sm">
-          <svg viewBox="0 0 64 64" width="72" height="72" className="mx-auto text-white" aria-hidden>
+          <LogLine />
+          <svg viewBox="0 0 64 64" width="72" height="72" className="mx-auto mt-6 text-white" aria-hidden>
             <circle cx="32" cy="32" r="27" fill="var(--abyss-2)" stroke="currentColor" strokeWidth="2" />
             <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="1" />
             <path d="M32 5v5M32 54v5M5 32h5M54 32h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -36,6 +39,7 @@ export default function LoginPage() {
         <Suspense fallback={<div className="h-40 rounded-2xl bg-card shadow-md" />}>
           <LoginForm />
         </Suspense>
+        <CoursePlot className="mt-6" />
       </main>
     </div>
   );
