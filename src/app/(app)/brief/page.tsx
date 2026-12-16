@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { EmptyState, PageHeader } from "@/components/EmptyState";
+import { ScoreBadge } from "@/components/ScoreBadge";
 import { FollowUpsCard } from "@/components/tracker/FollowUpsCard";
 import { buildBrief, briefWindowStart, STRONG_FIT, type Brief, type BriefJob } from "@/lib/brief/build";
 import { dailyRunEnabled, latestBrief, loadBriefInput } from "@/lib/brief/load";
@@ -197,13 +198,6 @@ const EASY_APPLY: Record<BriefJob["easyApply"], string> = {
   unknown: "Easy Apply: Unknown",
 };
 
-function fitTone(fit: number | null): string {
-  if (fit === null) return "border-line bg-background text-muted";
-  if (fit >= 8) return "border-emerald-700/40 bg-emerald-700/10 text-emerald-800 dark:text-emerald-300";
-  if (fit >= 5) return "border-brass/60 bg-brass/10 text-foreground";
-  return "border-line bg-background text-muted";
-}
-
 function JobRow({ job, showUnmet }: { job: BriefJob; showUnmet?: boolean }) {
   return (
     <li className="rounded-xl bg-background p-3">
@@ -219,12 +213,7 @@ function JobRow({ job, showUnmet }: { job: BriefJob; showUnmet?: boolean }) {
             {[job.company, job.location].filter(Boolean).join(" · ") || "Company not listed"}
           </p>
         </div>
-        <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-sm font-semibold ${fitTone(job.fit)}`}
-          aria-label={job.fit === null ? "Not scored yet" : `Fit ${job.fit} out of 10`}
-        >
-          {job.fit ?? "–"}
-        </span>
+        <ScoreBadge fit={job.fit} size="sm" />
       </div>
       {job.reason ? <p className="mt-1.5 text-xs leading-relaxed">{capitalizeFirst(job.reason)}</p> : null}
       {showUnmet && job.unmetMustHaves.length > 0 ? (

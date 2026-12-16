@@ -1,12 +1,7 @@
 import { safeHttpUrl } from "@/components/jobs/JobCard";
+import { ScoreBadge } from "@/components/ScoreBadge";
 import { capitalizeFirst } from "@/lib/text";
 import type { ChiefJob } from "@/lib/chief/types";
-
-function fitTone(fit: number): string {
-  if (fit >= 8) return "border-emerald-700/40 bg-emerald-700/10 text-emerald-800 dark:text-emerald-300";
-  if (fit >= 5) return "border-brass/60 bg-brass/10 text-foreground";
-  return "border-line bg-background text-muted";
-}
 
 /** A compact job card for chat replies: always the link and Easy Apply status. */
 export function ChiefJobCard({ job }: { job: ChiefJob }) {
@@ -26,12 +21,7 @@ export function ChiefJobCard({ job }: { job: ChiefJob }) {
           </p>
           <p className="mt-0.5">{job.salary ?? "Salary not listed"}</p>
         </div>
-        <span
-          className={`shrink-0 rounded-lg border px-2 py-1 text-xs font-semibold ${fitTone(job.fit)}`}
-          aria-label={`Fit ${job.fit} out of 10`}
-        >
-          {job.fit}/10
-        </span>
+        <ScoreBadge fit={job.fit} size="md" />
       </div>
       {job.reason ? <p className="mt-2 leading-relaxed">{capitalizeFirst(job.reason)}</p> : null}
       {job.deal_breaker ? (

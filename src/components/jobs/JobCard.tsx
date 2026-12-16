@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { EasyApply } from "@/lib/jobs/types";
+import { ScoreBadge } from "@/components/ScoreBadge";
 import { capitalizeFirst } from "@/lib/text";
 
 export interface ScoredJob {
@@ -33,12 +34,6 @@ export function safeHttpUrl(url: string | null): string | null {
   } catch {
     return null;
   }
-}
-
-function fitTone(fit: number): string {
-  if (fit >= 8) return "border-emerald-700/40 bg-emerald-700/10 text-emerald-800 dark:text-emerald-300";
-  if (fit >= 5) return "border-brass/60 bg-brass/10 text-foreground";
-  return "border-line bg-background text-muted";
 }
 
 function List({ title, items, tone }: { title: string; items: string[]; tone: "met" | "gap" | "unmet" }) {
@@ -94,13 +89,7 @@ export function JobCard({ job, children }: { job: ScoredJob; children?: ReactNod
           </p>
           {job.salary ? <p className="mt-0.5 text-sm">{job.salary}</p> : null}
         </div>
-        <div
-          className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border ${fitTone(job.fit)}`}
-          aria-label={`Fit ${job.fit} out of 10`}
-        >
-          <span className="text-lg font-semibold leading-none">{job.fit}</span>
-          <span className="text-[10px] leading-none">/10</span>
-        </div>
+        <ScoreBadge fit={job.fit} size="lg" showLabel />
       </div>
 
       {job.reason ? <p className="mt-3 text-sm leading-relaxed">{capitalizeFirst(job.reason)}</p> : null}
