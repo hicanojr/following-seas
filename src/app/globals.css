@@ -277,6 +277,39 @@
   animation: course-draw 2.4s var(--ease-helm) 0.5s forwards;
 }
 
+/* Rolling waves and a bobbing sailboat along the bottom of the sign in page */
+@keyframes wave-roll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(1px) rotate(2deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+@utility animate-wave-slow {
+  animation: wave-roll 26s linear infinite;
+}
+
+@utility animate-wave-mid {
+  animation: wave-roll 18s linear infinite;
+}
+
+@utility animate-wave-fast {
+  animation: wave-roll 12s linear infinite;
+}
+
+@utility animate-bob {
+  transform-origin: 50% 80%;
+  animation: bob 3.6s ease-in-out infinite alternate;
+}
+
 /* Respect reduced motion everywhere */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -295,5 +328,12 @@
   .animate-course {
     animation: none;
     stroke-dashoffset: 0;
+  }
+
+  .animate-wave-slow,
+  .animate-wave-mid,
+  .animate-wave-fast,
+  .animate-bob {
+    animation: none;
   }
 }

@@ -1,110 +1,88 @@
 /**
- * A small sea chart with a dotted course from today to a star marked "Next post".
- * The course line draws itself once (the one moving piece on the page) and is
- * shown complete under prefers-reduced-motion. Inline SVG only.
+ * The plotted course for the sign in page: a dotted line from today to a star
+ * marked "Next post" over a faint coastline. Transparent, so it sits on the sea
+ * chart grid behind it. The line draws itself once and is shown complete under
+ * prefers-reduced-motion. Inline SVG only.
  */
-const COURSE = "M36 142 C 78 128, 92 96, 132 92 S 196 104, 222 74 S 262 40, 284 36";
+const COURSE = "M40 128 C 92 116, 112 84, 160 80 S 236 94, 266 64 S 316 30, 340 28";
 
 export function CoursePlot({ className = "" }: { className?: string }) {
   return (
-    <figure className={`overflow-hidden rounded-2xl border border-line bg-card shadow-sm ${className}`}>
-      <svg
-        viewBox="0 0 320 176"
-        className="block h-auto w-full"
-        role="img"
-        aria-label="A sea chart with a dotted course plotted from today to a star marked Next post"
+    <svg
+      viewBox="0 0 380 150"
+      preserveAspectRatio="xMidYMid meet"
+      className={className}
+      role="img"
+      aria-label="A sea chart with a dotted course plotted from today to a star marked Next post"
+    >
+      <defs>
+        <mask id="course-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="380" height="150">
+          <path
+            d={COURSE}
+            pathLength={1}
+            fill="none"
+            stroke="#fff"
+            strokeWidth="10"
+            strokeLinecap="round"
+            className="animate-course"
+          />
+        </mask>
+      </defs>
+
+      {/* Depth contours and soundings */}
+      <g fill="none" stroke="var(--line-strong)" strokeWidth="0.8" strokeDasharray="4 4" aria-hidden>
+        <path d="M0 104C70 92 108 124 178 112 248 100 290 122 380 102" />
+        <path d="M0 40C60 52 120 30 190 40 260 50 300 30 380 44" strokeOpacity=".7" />
+      </g>
+      <g fill="var(--muted)" fontSize="8" fontFamily="var(--font-sans)" aria-hidden>
+        <text x="84" y="58">12</text>
+        <text x="206" y="136">18</text>
+        <text x="300" y="112">24</text>
+        <text x="150" y="30">9</text>
+        <text x="20" y="80">7</text>
+      </g>
+
+      {/* Small compass rose */}
+      <g transform="translate(34 40)" stroke="var(--muted)" fill="none" strokeWidth="0.9" aria-hidden>
+        <circle r="13" />
+        <path d="M0-17V17M-17 0H17" strokeOpacity=".6" />
+        <path d="M0-12 3 0 0 12-3 0Z" fill="var(--foreground)" stroke="none" />
+      </g>
+
+      {/* The course: dotted, revealed by the animated mask */}
+      <path
+        d={COURSE}
+        fill="none"
+        stroke="var(--signal-ink)"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeDasharray="0.5 7"
+        mask="url(#course-reveal)"
+      />
+
+      <circle cx="40" cy="128" r="5" fill="var(--card)" stroke="var(--foreground)" strokeWidth="2" />
+      <text x="50" y="146" fill="var(--foreground)" fontSize="11" fontWeight="600" fontFamily="var(--font-sans)">
+        Today
+      </text>
+
+      <path
+        d="M340 16 343.3 23.4 351.4 24.2 345.3 29.6 347 37.6 340 33.5 333 37.6 334.7 29.6 328.6 24.2 336.7 23.4Z"
+        fill="var(--signal)"
+        stroke="var(--abyss)"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <text
+        x="352"
+        y="54"
+        textAnchor="end"
+        fill="var(--foreground)"
+        fontSize="11"
+        fontWeight="600"
+        fontFamily="var(--font-sans)"
       >
-        <defs>
-          <pattern id="course-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-            <path d="M16 0H0V16" fill="none" stroke="var(--line)" strokeWidth="0.75" />
-          </pattern>
-          <mask id="course-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="176">
-            <path
-              d={COURSE}
-              pathLength={1}
-              fill="none"
-              stroke="#fff"
-              strokeWidth="8"
-              strokeLinecap="round"
-              className="animate-course"
-            />
-          </mask>
-        </defs>
-
-        <rect width="320" height="176" fill="var(--card-sunk)" />
-        <rect width="320" height="176" fill="url(#course-grid)" />
-
-        {/* Coastline and a depth contour */}
-        <path
-          d="M0 0H320V18C292 30 270 14 246 22 222 30 214 10 190 12 170 14 160 0 140 0Z"
-          fill="var(--gauge-track)"
-          stroke="var(--line-strong)"
-          strokeWidth="1"
-        />
-        <path
-          d="M0 176V150C24 158 30 170 58 164 80 160 92 176 112 176Z"
-          fill="var(--gauge-track)"
-          stroke="var(--line-strong)"
-          strokeWidth="1"
-        />
-        <path
-          d="M0 120C60 108 90 140 150 128 210 116 240 138 320 118"
-          fill="none"
-          stroke="var(--line-strong)"
-          strokeWidth="0.75"
-          strokeDasharray="4 4"
-        />
-        <g fill="var(--muted)" fontSize="8" fontFamily="var(--font-sans)" aria-hidden>
-          <text x="70" y="62">12</text>
-          <text x="170" y="150">18</text>
-          <text x="246" y="128">24</text>
-          <text x="118" y="38">9</text>
-        </g>
-
-        {/* Small compass rose, top left */}
-        <g transform="translate(30 42)" stroke="var(--muted)" fill="none" strokeWidth="0.9" aria-hidden>
-          <circle r="13" />
-          <path d="M0-17V17M-17 0H17" strokeOpacity=".6" />
-          <path d="M0-12 3 0 0 12-3 0Z" fill="var(--foreground)" stroke="none" />
-        </g>
-
-        {/* The course: dotted, revealed by the animated mask */}
-        <path
-          d={COURSE}
-          fill="none"
-          stroke="var(--signal-ink)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeDasharray="0.5 7"
-          mask="url(#course-reveal)"
-        />
-
-        {/* Start: today */}
-        <circle cx="36" cy="142" r="5" fill="var(--card)" stroke="var(--foreground)" strokeWidth="2" />
-        <text x="44" y="160" fill="var(--foreground)" fontSize="10.5" fontWeight="600" fontFamily="var(--font-sans)">
-          Today
-        </text>
-
-        {/* Destination: the next post */}
-        <path
-          d="M284 24 287.3 31.4 295.4 32.2 289.3 37.6 291 45.6 284 41.5 277 45.6 278.7 37.6 272.6 32.2 280.7 31.4Z"
-          fill="var(--signal)"
-          stroke="var(--abyss)"
-          strokeWidth="1"
-          strokeLinejoin="round"
-        />
-        <text
-          x="292"
-          y="62"
-          textAnchor="end"
-          fill="var(--foreground)"
-          fontSize="10.5"
-          fontWeight="600"
-          fontFamily="var(--font-sans)"
-        >
-          Next post
-        </text>
-      </svg>
-    </figure>
+        Next post
+      </text>
+    </svg>
   );
 }
