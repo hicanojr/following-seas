@@ -154,3 +154,9 @@ describe("mergeResult", () => {
     expect(r.unmet_must_haves).toEqual(["Remote"]);
   });
 });
+
+describe("prompt rules for credentials", () => {
+  it("tells the model unnamed degrees and certifications are gaps", () => {
+    expect(SYSTEM_PROMPT).toMatch(/Degrees, certifications, doctoral credentials/);
+  });
+});

@@ -12,6 +12,7 @@ import { anthropicUnavailableMessage, RATE_LIMIT_MESSAGE } from "@/lib/anthropic
 import { assertAllowed } from "@/lib/gates";
 import type { JobRow, ProfileRow, ScoreResult } from "@/lib/jobs/types";
 import { isParsedResume, type ParsedResume } from "@/lib/resume/parsed";
+import { evidenceText } from "./evidence";
 import { callScoringModel, mergeResult, screenedOutResult, type ScoringClient } from "./model";
 import { decidePrefilter, type RankedJob } from "./prefilter";
 import { runPrechecks } from "./prechecks";
@@ -141,7 +142,7 @@ export async function scoreOneJob(
   const pre = runPrechecks(job, profile, facts);
   if (pre.deal_breaker_hit) return screenedOutResult(pre);
   const modelScore = await callScoringModel(job, profile, facts, pre, { client: deps.client, model: deps.model }, parsed);
-  return mergeResult(pre, modelScore);
+  return mergeResult(pre, modelScore, evidenceText(facts, parsed));
 }
 
 export async function scoreJobs(input: ScoreJobsInput, deps: ScoreJobsDeps): Promise<ScoreJobsOutcome> {

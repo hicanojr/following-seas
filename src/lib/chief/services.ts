@@ -256,6 +256,13 @@ export function supabaseChiefServices(supabase: SupabaseClient, userId: string):
       };
     },
 
+    async getParsedResume() {
+      const { data, error } = await supabase.from("resumes").select("parsed").maybeSingle();
+      if (error) throw new Error(`Could not load the resume: ${error.message}`);
+      const parsed = data?.parsed;
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+    },
+
     async getJobForDraft(jobId) {
       const { data, error } = await supabase
         .from("jobs")

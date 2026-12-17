@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { AccentStyle } from "@/components/AccentStyle";
 import { TabBar } from "@/components/TabBar";
 
 /** The Fair Winds mark: a compass ring with a signal orange needle pointing a little east of north. */
@@ -17,6 +18,9 @@ function CompassMark() {
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <Suspense fallback={null}>
+        <AccentStyle />
+      </Suspense>
       <div className="hero-sea sticky top-0 z-10 border-b border-white/10 pt-[env(safe-area-inset-top)] shadow-[0_10px_24px_-18px_rgb(3_10_23/0.7)]">
         <div className="mx-auto flex max-w-xl items-center justify-between pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] py-1.5">
           <span className="flex items-center gap-2.5">

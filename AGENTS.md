@@ -11,3 +11,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Code-review routing
 
 Greptile is the primary PR reviewer. Gemini is a manually requested backup only when Greptile is unavailable or a maintainer needs a second opinion. Use the existing Gemini dispatcher, never launch duplicate automatic reviews. Keep tests, security scanning, human review, and branch protections unchanged. This policy concerns code review, not runtime AI model calls. Future projects should inherit this policy, with repository access and an actual current-commit Greptile review verified before claiming activation.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
