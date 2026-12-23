@@ -185,4 +185,15 @@ describe("runPrechecks", () => {
     const pre = runPrechecks(makeJob({ salary_max: 150000 }), makeProfile(), null);
     expect(pre.gaps).toContain("No career facts on file, so experience could not be checked");
   });
+
+  it("uses a parsed resume when career facts are missing", () => {
+    const job = makeJob({
+      salary_max: 150000,
+      description: "Qualifications:\nBachelor's degree in a laboratory science.",
+    });
+    const parsed = { education: [{ credential: "B.S., Medical Laboratory Science" }] };
+    const pre = runPrechecks(job, makeProfile(), null, parsed);
+    expect(pre.gaps).not.toContain("No career facts on file, so experience could not be checked");
+    expect(pre.gaps.some((g) => g.startsWith("Bachelor's degree required"))).toBe(false);
+  });
 });

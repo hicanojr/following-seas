@@ -282,4 +282,36 @@ describe("scoreJobs", () => {
     expect(prompt).toContain("HPLC");
     expect(prompt).toContain("Role best");
   });
+
+  it("lets a resume-only user pass prechecks that the resume already supports", async () => {
+    const profile = makeProfile();
+    const job = makeJob({
+      id: "job-bs",
+      description: "Qualifications:\nBachelor's degree in a laboratory science.",
+    });
+    const { supabase, calls } = fakeSupabase({
+      profiles: [profile],
+      career_facts: [],
+      resumes: [{ parsed: { education: [{ credential: "B.S., Medical Laboratory Science" }] }, embedded_at: null }],
+      scores: [],
+      jobs: [job],
+    });
+    const create = vi.fn().mockResolvedValue({
+      stop_reason: "end_turn",
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify({ fit: 7, reason: "Degree is on the resume.", requirements_met: [], gaps: [], must_haves_met: [] }),
+        },
+      ],
+    });
+    await scoreJobs(
+      { userId: profile.user_id, profileId: profile.id },
+      { supabase, client: { messages: { create } } as unknown as ScoringClient },
+    );
+    const upsert = calls.find((c) => c.table === "scores" && c.op === "upsert")?.payload as Record<string, unknown>;
+    const gaps = (upsert.gaps as string[]) ?? [];
+    expect(gaps).not.toContain("No career facts on file, so experience could not be checked");
+    expect(gaps.some((g) => g.startsWith("Bachelor's degree required"))).toBe(false);
+  });
 });

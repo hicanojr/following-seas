@@ -6,6 +6,7 @@
  */
 
 import type { JobRow, ProfileRow } from "@/lib/jobs/types";
+import { renderParsedResume, type ParsedResume } from "@/lib/resume/parsed";
 import type { CareerFacts, PrecheckResult } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -154,6 +155,31 @@ export function factsText(facts: CareerFacts | null | undefined): string {
   return [facts.credentials, facts.experience, facts.other].filter(Boolean).join("\n");
 }
 
+/** Resume text the prechecks may use. Empty or placeholder parses contribute nothing. */
+export function parsedResumeText(parsed: ParsedResume | null | undefined): string {
+  if (!parsed) return "";
+  const rendered = renderParsedResume(parsed);
+  return rendered === "(parsed resume was empty)" ? "" : rendered;
+}
+
+/**
+ * Career facts plus parsed-resume text, so a resume-only user is checked against
+ * the degrees and experience written on the resume.
+ */
+export function factsForPrechecks(
+  facts: CareerFacts | null | undefined,
+  parsed: ParsedResume | null | undefined = null,
+): CareerFacts | null {
+  const resume = parsedResumeText(parsed);
+  if (!facts && !resume) return facts ?? null;
+  if (!resume) return facts ?? null;
+  return {
+    credentials: facts?.credentials ?? "",
+    experience: facts?.experience ?? "",
+    other: [facts?.other ?? "", resume].filter((part) => part.trim()).join("\n"),
+  };
+}
+
 /** The posting requires a bachelor's degree and the career facts list none. */
 export function bachelorGap(job: JobRow, facts: CareerFacts | null | undefined): string | null {
   const ft = factsText(facts);
@@ -249,11 +275,17 @@ export function splitMustHaves(job: JobRow, mustHaves: readonly string[]) {
 // All checks
 // ---------------------------------------------------------------------------
 
-export function runPrechecks(job: JobRow, profile: ProfileRow, facts: CareerFacts | null | undefined): PrecheckResult {
+export function runPrechecks(
+  job: JobRow,
+  profile: ProfileRow,
+  facts: CareerFacts | null | undefined,
+  parsed: ParsedResume | null | undefined = null,
+): PrecheckResult {
   const requirements_met: string[] = [];
   const gaps: string[] = [];
   const unmet: string[] = [];
   const hard_gaps: string[] = [];
+  const evidence = factsForPrechecks(facts, parsed);
 
   const pay = checkPay(job, profile.min_base_pay);
   if (pay.met) requirements_met.push(pay.met);
@@ -264,12 +296,12 @@ export function runPrechecks(job: JobRow, profile: ProfileRow, facts: CareerFact
     gaps.push(CLIA_DIRECTOR_GAP);
     hard_gaps.push(CLIA_DIRECTOR_GAP);
   }
-  const bachelor = bachelorGap(job, facts);
+  const bachelor = bachelorGap(job, evidence);
   if (bachelor) gaps.push(bachelor);
-  const mt = mtMlsGap(job, facts);
+  const mt = mtMlsGap(job, evidence);
   if (mt) gaps.push(mt);
 
-  if (!factsText(facts).trim()) gaps.push("No career facts on file, so experience could not be checked");
+  if (!factsText(evidence).trim()) gaps.push("No career facts on file, so experience could not be checked");
 
   const { confirmed, unconfirmed } = splitMustHaves(job, profile.must_haves);
   for (const item of confirmed) requirements_met.push(`Must-have: ${item}`);

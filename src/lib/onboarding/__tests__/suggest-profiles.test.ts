@@ -32,4 +32,18 @@ describe("suggestProfiles", () => {
   it("skips names already saved", () => {
     expect(suggestProfiles(resume, ["lab director search"]).map((s) => s.name)).toEqual(["Corpsman search"]);
   });
+  it("gives C++ and C# titles different suggestion keys", () => {
+    const parsed = {
+      experience: [
+        t("C++ Developer"),
+        t("Backend Engineer"),
+        t("Platform Engineer"),
+        t("Staff Engineer"),
+        t("C# Developer"),
+      ],
+    };
+    const keys = suggestProfiles(parsed).map((s) => s.key);
+    expect(keys).toEqual(["c-plus-plus-developer", "c-sharp-developer"]);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
 });

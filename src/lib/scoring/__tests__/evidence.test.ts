@@ -40,9 +40,121 @@ describe("guardRequirementsMet", () => {
     expect(r.met).toEqual(["Strong communication"]);
   });
 
+  it("does not treat the ordinary word do as a doctoral claim", () => {
+    const r = guardRequirementsMet(["Ability to do independent research"], "MBA");
+    expect(r.met).toEqual(["Ability to do independent research"]);
+    expect(r.unconfirmed).toEqual([]);
+  });
+
+  it("does not treat lowercase md or do as doctoral abbreviations", () => {
+    expect(guardRequirementsMet(["needs md on staff"], "MBA").met).toEqual(["needs md on staff"]);
+    expect(guardRequirementsMet(["must do the work"], "MBA").met).toEqual(["must do the work"]);
+  });
+
+  it("treats MD, M.D., DO, and D.O. as doctoral claims", () => {
+    for (const claim of ["MD required", "M.D. required", "DO required", "D.O. required"]) {
+      expect(guardRequirementsMet([claim], "MBA").unconfirmed).toEqual([
+        `${NOT_CONFIRMED_PREFIX}${claim}`,
+      ]);
+      expect(guardRequirementsMet([claim], claim).met).toEqual([claim]);
+    }
+  });
+
+  it("matches spelled-out doctoral claims case-insensitively", () => {
+    for (const claim of ["Doctoral degree", "DOCTORATE in chemistry", "Doctor of pharmacy"]) {
+      expect(guardRequirementsMet([claim], "MBA").unconfirmed).toHaveLength(1);
+      expect(guardRequirementsMet([claim], "PhD").met).toEqual([claim]);
+    }
+  });
+
+  it("recognizes capitalized master's degree claims", () => {
+    for (const claim of ["Master's degree", "Master’s degree", "Masters"]) {
+      const r = guardRequirementsMet([claim], "BS, Biology");
+      expect(r.met).toEqual([]);
+      expect(r.unconfirmed).toEqual([`${NOT_CONFIRMED_PREFIX}${claim}`]);
+    }
+  });
+
+  it("still recognizes lowercase spelled-out master claims", () => {
+    expect(guardRequirementsMet(["master's degree"], "BS, Biology").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MASTER'S DEGREE"], "BS, Biology").unconfirmed).toHaveLength(1);
+  });
+
+  it("keeps master abbreviations case-sensitive", () => {
+    expect(guardRequirementsMet(["mba preferred"], "BS").met).toEqual(["mba preferred"]);
+    expect(guardRequirementsMet(["uses ms office"], "BS").met).toEqual(["uses ms office"]);
+    expect(guardRequirementsMet(["MBA required"], "BS").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MS in biology"], "MS, Biology").met).toEqual(["MS in biology"]);
+  });
+
   it("needs a P&L or budget mention for budget claims", () => {
     expect(guardRequirementsMet(["P&L ownership"], "Managed department budget").met).toHaveLength(1);
     expect(guardRequirementsMet(["P&L ownership"], "Ran the lab").unconfirmed).toHaveLength(1);
+  });
+
+  it("does not treat geographic MD as a doctoral claim or as doctoral evidence", () => {
+    expect(guardRequirementsMet(["Based in MD"], "MBA").met).toEqual(["Based in MD"]);
+    expect(guardRequirementsMet(["Onsite in Baltimore, MD"], "MBA").met).toEqual(["Onsite in Baltimore, MD"]);
+    expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "MD, University Hospital").met).toEqual(["MD required"]);
+  });
+
+  it("keeps bachelor abbreviations case-sensitive and spelled-out forms case-insensitive", () => {
+    expect(guardRequirementsMet(["bs preferred"], "MBA").met).toEqual(["bs preferred"]);
+    expect(guardRequirementsMet(["ba in passing"], "MBA").met).toEqual(["ba in passing"]);
+    expect(guardRequirementsMet(["BS in biology"], "MBA").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["BACHELOR'S DEGREE"], "BACHELOR of Science").met).toEqual(["BACHELOR'S DEGREE"]);
+  });
+
+  it("confirms spelled-out master and doctoral evidence regardless of case", () => {
+    expect(guardRequirementsMet(["Master's degree"], "MASTER OF SCIENCE").met).toEqual(["Master's degree"]);
+    expect(guardRequirementsMet(["Doctoral degree"], "DOCTORATE in chemistry").met).toEqual(["Doctoral degree"]);
+  });
+
+  it("requires the specific certification named in the claim", () => {
+    expect(guardRequirementsMet(["PMP certification"], "MLT(ASCP)").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["CPA certification"], "MLT(ASCP)").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MLT(ASCP)"], "MLT(ASCP)").met).toEqual(["MLT(ASCP)"]);
+    expect(guardRequirementsMet(["ASCP certification"], "MLT(ASCP)").met).toEqual(["ASCP certification"]);
+  });
+
+  it("does not let an MBA validate an unrelated named master's degree", () => {
+    expect(guardRequirementsMet(["Master of Public Health"], "MBA").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MPH"], "MBA").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MBA"], "MS, Biology").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master of Public Health"], "MPH, State University").met).toEqual([
+      "Master of Public Health",
+    ]);
+    expect(guardRequirementsMet(["Master's degree"], "MBA, University X").met).toEqual(["Master's degree"]);
+    expect(guardRequirementsMet(["Master of Science"], "Bachelor of Science").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master of Science"], "MS, Biology").met).toEqual(["Master of Science"]);
+  });
+
+  it("keeps a credential suffix MD while still ignoring geographic MD", () => {
+    expect(guardRequirementsMet(["MD required"], "Jane Smith, MD").met).toEqual(["MD required"]);
+    expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
+  });
+
+  it("does not treat requirement prose as part of a named master's field", () => {
+    expect(guardRequirementsMet(["Master of Nursing required"], "Master of Nursing").met).toEqual([
+      "Master of Nursing required",
+    ]);
+  });
+
+  it("accepts one named alternative when a requirement lists or", () => {
+    expect(guardRequirementsMet(["PMP or CPA certification"], "CPA").met).toEqual(["PMP or CPA certification"]);
+    expect(guardRequirementsMet(["MBA or MPH required"], "MPH").met).toEqual(["MBA or MPH required"]);
+  });
+
+  it("does not treat MS Office as a master's degree", () => {
+    expect(guardRequirementsMet(["Master's degree"], "MS Office").unconfirmed).toHaveLength(1);
+  });
+
+  it("does not let a generic MS confirm a named Master of Science specialty", () => {
+    expect(guardRequirementsMet(["Master of Science in Nursing"], "MS, Biology").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master of Science in Nursing"], "Master of Science in Nursing").met).toEqual([
+      "Master of Science in Nursing",
+    ]);
   });
 });
 
