@@ -88,15 +88,140 @@ const CREDENTIAL_MD_SUFFIX =
   /\b(?:Dr\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-z'-]+)+,\s*MD\b(?!\s*\d{5})/g;
 
 /**
- * Drop geographic Maryland so "Baltimore, MD", "in MD", and "MD 21201" are not
- * read as a medical degree. A credential mention such as "MD required" stays.
- * Evidence may keep a name suffix such as "Jane Smith, MD".
+ * Multi-word Maryland places that the credential-suffix pattern would otherwise
+ * keep as a person's name. Match the whole phrase so "Jane Park, MD" stays a
+ * credential while "Silver Spring, MD" does not.
+ */
+const KNOWN_MULTIWORD_MD_PLACES = new Set([
+  "aberdeen proving ground",
+  "andrews air force base",
+  "aspen hill",
+  "bel air",
+  "berwyn heights",
+  "brooklyn park",
+  "bryans road",
+  "cabin john",
+  "camp springs",
+  "capitol heights",
+  "charlotte hall",
+  "chesapeake beach",
+  "chesapeake city",
+  "chevy chase",
+  "chevy chase view",
+  "chevy chase village",
+  "clear spring",
+  "college park",
+  "coral hills",
+  "cottage city",
+  "deal island",
+  "deer park",
+  "district heights",
+  "eagle harbor",
+  "east new market",
+  "ellicott city",
+  "forest heights",
+  "forest hill",
+  "fort meade",
+  "fort washington",
+  "four corners",
+  "friendship heights",
+  "glen burnie",
+  "glen echo",
+  "golden beach",
+  "great mills",
+  "havre de grace",
+  "hillcrest heights",
+  "hunt valley",
+  "indian head",
+  "joint base andrews",
+  "kemp mill",
+  "kent island",
+  "la plata",
+  "la vale",
+  "landover hills",
+  "langley park",
+  "leisure world",
+  "lexington park",
+  "linthicum heights",
+  "loch lynn heights",
+  "mardela springs",
+  "marlow heights",
+  "maryland city",
+  "middle river",
+  "mount airy",
+  "mount rainier",
+  "mountain lake park",
+  "national harbor",
+  "new carrollton",
+  "new market",
+  "new windsor",
+  "north beach",
+  "north bethesda",
+  "north chevy chase",
+  "north east",
+  "north laurel",
+  "north potomac",
+  "ocean city",
+  "ocean pines",
+  "owings mills",
+  "oxon hill",
+  "patuxent river",
+  "perry hall",
+  "piney point",
+  "pocomoke city",
+  "point of rocks",
+  "port deposit",
+  "port tobacco",
+  "prince frederick",
+  "princess anne",
+  "rising sun",
+  "riverdale park",
+  "rock hall",
+  "sandy spring",
+  "seat pleasant",
+  "severna park",
+  "silver spring",
+  "smith island",
+  "snow hill",
+  "south laurel",
+  "takoma park",
+  "tall timbers",
+  "temple hills",
+  "tilghman island",
+  "union bridge",
+  "university park",
+  "upper marlboro",
+  "west laurel",
+  "west ocean city",
+  "white hall",
+  "white marsh",
+  "white plains",
+]);
+
+function normalizePlaceName(place: string): string {
+  return place.toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** True when "Silver Spring, MD" or a similar known city/state phrase was captured as a name suffix. */
+function isGeographicMdPlace(credentialMatch: string): boolean {
+  const place = credentialMatch
+    .replace(/,\s*MD\b.*$/i, "")
+    .replace(/^(?:Dr\.?\s+)/i, "")
+    .trim();
+  return KNOWN_MULTIWORD_MD_PLACES.has(normalizePlaceName(place));
+}
+
+/**
+ * Drop geographic Maryland so "Baltimore, MD", "Silver Spring, MD", "in MD",
+ * and "MD 21201" are not read as a medical degree. A credential mention such as
+ * "MD required" stays. Evidence may keep a name suffix such as "Jane Smith, MD".
  */
 export function withoutGeographicMd(text: string, keepCredentialSuffix = false): string {
   const kept: string[] = [];
   let out = text;
   if (keepCredentialSuffix) {
     out = out.replace(CREDENTIAL_MD_SUFFIX, (match) => {
+      if (isGeographicMdPlace(match)) return match;
       kept.push(match);
       return `__MDCRED${kept.length - 1}__`;
     });
@@ -112,7 +237,10 @@ export function withoutGeographicMd(text: string, keepCredentialSuffix = false):
 }
 
 function withoutMsOffice(text: string): string {
-  return text.replace(/\bMS\s+(?:Office|Excel|Word|PowerPoint|Project|Teams|Outlook|Access)\b/gi, "");
+  return text.replace(
+    /\bMS\s+(?:Office|Excel|Word|PowerPoint|Project|Teams|Outlook|Access|Visio|SharePoint|365|SQL(?:\s+Server)?|Azure|Dynamics|OneNote|Publisher)\b/gi,
+    "",
+  );
 }
 
 function offersAlternatives(claim: string): boolean {
@@ -190,19 +318,22 @@ function fieldSupported(field: string, evidenceText: string): boolean {
 
 function masterSupported(claim: string, evidenceText: string): boolean {
   const evidence = withoutMsOffice(evidenceText);
+  const claimText = withoutMsOffice(claim);
   const evidenceRule = EVIDENCE_RULES.find((rule) => rule.id === "master")!;
-  const named = MASTER_ABBR.filter(({ token }) => token.test(claim));
+  const named = MASTER_ABBR.filter(({ token }) => token.test(claimText));
   if (named.length > 0) {
     const supported = ({ token, spelled }: { token: RegExp; spelled: RegExp }) => token.test(evidence) || spelled.test(evidence);
     return offersAlternatives(claim) ? named.some(supported) : named.every(supported);
   }
-  const field = namedMasterField(claim);
+  const field = namedMasterField(claimText);
   if (field) return fieldSupported(field, evidence);
   return evidenceRule.evidence.test(evidence);
 }
 
 function ruleClaimText(rule: EvidenceRule, text: string): string {
-  return rule.id === "doctoral" ? withoutGeographicMd(text) : text;
+  if (rule.id === "doctoral") return withoutGeographicMd(text);
+  if (rule.id === "master") return withoutMsOffice(text);
+  return text;
 }
 
 function ruleSupported(rule: EvidenceRule, item: string, evidenceText: string): boolean {
