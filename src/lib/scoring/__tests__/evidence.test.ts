@@ -140,6 +140,8 @@ describe("guardRequirementsMet", () => {
     expect(guardRequirementsMet(["MD required"], "College Park, MD").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["MD required"], "Chevy Chase, MD").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["MD required"], "Ocean City, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "North Bethesda, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "University Park, MD").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["MD required"], "Jane Smith, MD").met).toEqual(["MD required"]);
     expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["MD required"], "Dr. Jane Hall, MD").met).toEqual(["MD required"]);
@@ -179,6 +181,9 @@ describe("guardRequirementsMet", () => {
       "MS Visio",
       "MS SharePoint",
       "MS 365",
+      "MS SQL proficiency",
+      "MS Azure",
+      "MS Dynamics",
     ]) {
       expect(guardRequirementsMet([claim], "MBA").met).toEqual([claim]);
       expect(guardRequirementsMet([claim], "").met).toEqual([claim]);
@@ -186,6 +191,9 @@ describe("guardRequirementsMet", () => {
     expect(guardRequirementsMet(["Master's degree"], "MS Visio").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["Master's degree"], "MS SharePoint").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["Master's degree"], "MS 365").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master's degree"], "MS SQL").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master's degree"], "MS Azure").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master's degree"], "MS Dynamics").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["Master's degree"], "BS, Biology").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["Ability to do independent research"], "MBA").met).toEqual([
       "Ability to do independent research",
