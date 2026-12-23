@@ -40,6 +40,53 @@ describe("guardRequirementsMet", () => {
     expect(r.met).toEqual(["Strong communication"]);
   });
 
+  it("does not treat the ordinary word do as a doctoral claim", () => {
+    const r = guardRequirementsMet(["Ability to do independent research"], "MBA");
+    expect(r.met).toEqual(["Ability to do independent research"]);
+    expect(r.unconfirmed).toEqual([]);
+  });
+
+  it("does not treat lowercase md or do as doctoral abbreviations", () => {
+    expect(guardRequirementsMet(["needs md on staff"], "MBA").met).toEqual(["needs md on staff"]);
+    expect(guardRequirementsMet(["must do the work"], "MBA").met).toEqual(["must do the work"]);
+  });
+
+  it("treats MD, M.D., DO, and D.O. as doctoral claims", () => {
+    for (const claim of ["MD required", "M.D. required", "DO required", "D.O. required"]) {
+      expect(guardRequirementsMet([claim], "MBA").unconfirmed).toEqual([
+        `${NOT_CONFIRMED_PREFIX}${claim}`,
+      ]);
+      expect(guardRequirementsMet([claim], claim).met).toEqual([claim]);
+    }
+  });
+
+  it("matches spelled-out doctoral claims case-insensitively", () => {
+    for (const claim of ["Doctoral degree", "DOCTORATE in chemistry", "Doctor of pharmacy"]) {
+      expect(guardRequirementsMet([claim], "MBA").unconfirmed).toHaveLength(1);
+      expect(guardRequirementsMet([claim], "PhD").met).toEqual([claim]);
+    }
+  });
+
+  it("recognizes capitalized master's degree claims", () => {
+    for (const claim of ["Master's degree", "Master’s degree", "Masters"]) {
+      const r = guardRequirementsMet([claim], "BS, Biology");
+      expect(r.met).toEqual([]);
+      expect(r.unconfirmed).toEqual([`${NOT_CONFIRMED_PREFIX}${claim}`]);
+    }
+  });
+
+  it("still recognizes lowercase spelled-out master claims", () => {
+    expect(guardRequirementsMet(["master's degree"], "BS, Biology").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MASTER'S DEGREE"], "BS, Biology").unconfirmed).toHaveLength(1);
+  });
+
+  it("keeps master abbreviations case-sensitive", () => {
+    expect(guardRequirementsMet(["mba preferred"], "BS").met).toEqual(["mba preferred"]);
+    expect(guardRequirementsMet(["uses ms office"], "BS").met).toEqual(["uses ms office"]);
+    expect(guardRequirementsMet(["MBA required"], "BS").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MS in biology"], "MS, Biology").met).toEqual(["MS in biology"]);
+  });
+
   it("needs a P&L or budget mention for budget claims", () => {
     expect(guardRequirementsMet(["P&L ownership"], "Managed department budget").met).toHaveLength(1);
     expect(guardRequirementsMet(["P&L ownership"], "Ran the lab").unconfirmed).toHaveLength(1);

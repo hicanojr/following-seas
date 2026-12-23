@@ -25,12 +25,16 @@ export const EVIDENCE_RULES: readonly EvidenceRule[] = [
   },
   {
     id: "master",
-    claim: /\bmaster(?:'|’)?s?\b|\bMBA\b|\bMHS\b|\bMPH\b|\bMS\b/,
+    // Spelled-out forms are case-insensitive; MBA/MHS/MPH/MS stay case-sensitive.
+    claim: /(?i:\bmaster(?:'|’)?s?\b)|\bMBA\b|\bMHS\b|\bMPH\b|\bMS\b/,
     evidence: /\b[Mm]aster(?:'|’)?s?\b|\bMBA\b|\bMHS\b|\bMPH\b|\bMS\b|\bM\.S\./,
   },
   {
     id: "doctoral",
-    claim: /\b(?:doctoral|doctorate|doctor of)\b|\bPh\.?\s?D\b|\bDCLS\b|\bM\.?D\.?\b|\bD\.?O\.?\b/i,
+    // Spelled-out forms, PhD, and DCLS stay case-insensitive; MD/M.D./DO/D.O. do not,
+    // so ordinary words such as "do" and lowercase "md" are not treated as claims.
+    claim:
+      /(?i:\b(?:doctoral|doctorate|doctor of)\b|\bPh\.?\s?D\b|\bDCLS\b)|\bMD\b|\bM\.D\.?\b|\bDO\b|\bD\.O\.?\b/,
     evidence: /\b(?:[Dd]octoral|[Dd]octorate|[Dd]octor of)\b|\bPh\.?\s?D\b|\bDCLS\b|\bMD\b|\bM\.D\.|\bDO\b|\bD\.O\./,
   },
   {
