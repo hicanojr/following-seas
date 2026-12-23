@@ -84,15 +84,39 @@ function sentenceCase(text: string): string {
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 
+const CREDENTIAL_MD_SUFFIX =
+  /\b(?:Dr\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-z'-]+)+,\s*MD\b(?!\s*\d{5})/g;
+
 /**
  * Drop geographic Maryland so "Baltimore, MD", "in MD", and "MD 21201" are not
  * read as a medical degree. A credential mention such as "MD required" stays.
+ * Evidence may keep a name suffix such as "Jane Smith, MD".
  */
-export function withoutGeographicMd(text: string): string {
-  return text
+export function withoutGeographicMd(text: string, keepCredentialSuffix = false): string {
+  const kept: string[] = [];
+  let out = text;
+  if (keepCredentialSuffix) {
+    out = out.replace(CREDENTIAL_MD_SUFFIX, (match) => {
+      kept.push(match);
+      return `__MDCRED${kept.length - 1}__`;
+    });
+  }
+  out = out
     .replace(/,\s*MD\b/g, ",")
     .replace(/\b(?:in|from|near)\s+MD\b/gi, (match) => match.replace(/\s+MD\b/i, ""))
     .replace(/\bMD\s+\d{5}(?:-\d{4})?\b/g, "");
+  kept.forEach((match, index) => {
+    out = out.replace(`__MDCRED${index}__`, match);
+  });
+  return out;
+}
+
+function withoutMsOffice(text: string): string {
+  return text.replace(/\bMS\s+(?:Office|Excel|Word|PowerPoint|Project|Teams|Outlook|Access)\b/gi, "");
+}
+
+function offersAlternatives(claim: string): boolean {
+  return /\bor\b/i.test(claim);
 }
 
 function hasWord(text: string, word: string): boolean {
@@ -118,13 +142,17 @@ function tokensIn(text: string, tokens: readonly (typeof CERT_TOKENS)[number][])
 function certificationSupported(claim: string, evidenceText: string): boolean {
   const claimed = tokensIn(claim, CERT_TOKENS);
   if (claimed.length === 0) return EVIDENCE_RULES.find((rule) => rule.id === "certification")!.evidence.test(evidenceText);
-  return claimed.every((token) => CERT_TOKEN_RE[token].test(evidenceText));
+  const matches = (token: (typeof CERT_TOKENS)[number]) => CERT_TOKEN_RE[token].test(evidenceText);
+  return offersAlternatives(claim) ? claimed.some(matches) : claimed.every(matches);
 }
 
 function namedMasterField(claim: string): string | null {
   const match = MASTER_FIELD.exec(claim);
   if (!match) return null;
-  const field = match[1].replace(/[.,;:!?].*$/, "").trim();
+  const field = match[1]
+    .replace(/\b(?:required|preferred|minimum|must|or equivalent)\b.*$/i, "")
+    .replace(/[.,;:!?].*$/, "")
+    .trim();
   if (!field || /^(?:degree|degrees)\b/i.test(field)) return null;
   return field;
 }
@@ -141,7 +169,16 @@ function fieldSupported(field: string, evidenceText: string): boolean {
     return /\bMBA\b/.test(evidenceText) || /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+business(?:\s+administration)?\b)/.test(evidenceText);
   }
   if (/\bscience\b/.test(lower)) {
-    return /\bMS\b|\bM\.S\./.test(evidenceText) || /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+science\b)/.test(evidenceText);
+    const specialty = lower.match(/\bin\s+([a-z][a-z\s]+)$/);
+    const hasMs =
+      /\bMS\b|\bM\.S\./.test(evidenceText) || /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+science\b)/.test(evidenceText);
+    if (!specialty) return hasMs;
+    const specialtyWords = specialty[1].split(/\s+/).filter((word) => word.length > 2);
+    return (
+      specialtyWords.length > 0 &&
+      specialtyWords.every((word) => hasWord(evidenceText, word)) &&
+      (hasMs || /(?i:\bmaster(?:'|’)?s?\b)/.test(evidenceText) || /\bMSN\b/.test(evidenceText))
+    );
   }
   const words = lower.split(/\s+/).filter((word) => word.length > 2 && !["the", "and", "degree"].includes(word));
   return (
@@ -152,13 +189,16 @@ function fieldSupported(field: string, evidenceText: string): boolean {
 }
 
 function masterSupported(claim: string, evidenceText: string): boolean {
+  const evidence = withoutMsOffice(evidenceText);
   const evidenceRule = EVIDENCE_RULES.find((rule) => rule.id === "master")!;
-  for (const { token, spelled } of MASTER_ABBR) {
-    if (token.test(claim)) return token.test(evidenceText) || spelled.test(evidenceText);
+  const named = MASTER_ABBR.filter(({ token }) => token.test(claim));
+  if (named.length > 0) {
+    const supported = ({ token, spelled }: { token: RegExp; spelled: RegExp }) => token.test(evidence) || spelled.test(evidence);
+    return offersAlternatives(claim) ? named.some(supported) : named.every(supported);
   }
   const field = namedMasterField(claim);
-  if (field) return fieldSupported(field, evidenceText);
-  return evidenceRule.evidence.test(evidenceText);
+  if (field) return fieldSupported(field, evidence);
+  return evidenceRule.evidence.test(evidence);
 }
 
 function ruleClaimText(rule: EvidenceRule, text: string): string {
@@ -166,7 +206,7 @@ function ruleClaimText(rule: EvidenceRule, text: string): string {
 }
 
 function ruleSupported(rule: EvidenceRule, item: string, evidenceText: string): boolean {
-  const evidence = rule.id === "doctoral" ? withoutGeographicMd(evidenceText) : evidenceText;
+  const evidence = rule.id === "doctoral" ? withoutGeographicMd(evidenceText, true) : evidenceText;
   if (rule.id === "certification") return certificationSupported(item, evidence);
   if (rule.id === "master") return masterSupported(item, evidence);
   return rule.evidence.test(evidence);

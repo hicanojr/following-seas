@@ -84,7 +84,7 @@ export async function saveResume(_prev: ResumeFormState, formData: FormData): Pr
     if (apiKey) {
       try {
         const parsed = await parseResumeText(text, new Anthropic({ apiKey }), resumeParseModel());
-        const { error: parseError } = await supabase
+        const { data: cached, error: parseError } = await supabase
           .from("resumes")
           .update({
             parsed,
@@ -92,9 +92,11 @@ export async function saveResume(_prev: ResumeFormState, formData: FormData): Pr
             parsed_at: new Date().toISOString(),
             content_hash: hash,
           })
-          .eq("user_id", userId);
+          .eq("user_id", userId)
+          .eq("content_hash", hash)
+          .select("user_id");
         if (parseError) console.error("resume parse cache failed", parseError.message);
-        else parsedNow = true;
+        else parsedNow = Array.isArray(cached) && cached.length > 0;
       } catch (err) {
         console.error("resume parse failed", err instanceof Error ? err.message : err);
       }

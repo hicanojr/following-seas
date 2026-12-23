@@ -129,6 +129,33 @@ describe("guardRequirementsMet", () => {
     expect(guardRequirementsMet(["Master of Science"], "Bachelor of Science").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["Master of Science"], "MS, Biology").met).toEqual(["Master of Science"]);
   });
+
+  it("keeps a credential suffix MD while still ignoring geographic MD", () => {
+    expect(guardRequirementsMet(["MD required"], "Jane Smith, MD").met).toEqual(["MD required"]);
+    expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
+  });
+
+  it("does not treat requirement prose as part of a named master's field", () => {
+    expect(guardRequirementsMet(["Master of Nursing required"], "Master of Nursing").met).toEqual([
+      "Master of Nursing required",
+    ]);
+  });
+
+  it("accepts one named alternative when a requirement lists or", () => {
+    expect(guardRequirementsMet(["PMP or CPA certification"], "CPA").met).toEqual(["PMP or CPA certification"]);
+    expect(guardRequirementsMet(["MBA or MPH required"], "MPH").met).toEqual(["MBA or MPH required"]);
+  });
+
+  it("does not treat MS Office as a master's degree", () => {
+    expect(guardRequirementsMet(["Master's degree"], "MS Office").unconfirmed).toHaveLength(1);
+  });
+
+  it("does not let a generic MS confirm a named Master of Science specialty", () => {
+    expect(guardRequirementsMet(["Master of Science in Nursing"], "MS, Biology").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master of Science in Nursing"], "Master of Science in Nursing").met).toEqual([
+      "Master of Science in Nursing",
+    ]);
+  });
 });
 
 describe("evidenceText", () => {
