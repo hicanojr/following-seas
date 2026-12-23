@@ -1,0 +1,329 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A11B22C33D44E55F66770001 /* FairWindsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771001 /* FairWindsApp.swift */; };
+		A11B22C33D44E55F66770002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771002 /* ContentView.swift */; };
+		A11B22C33D44E55F66770003 /* FairWindsWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771003 /* FairWindsWebView.swift */; };
+		A11B22C33D44E55F66770004 /* WebViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771004 /* WebViewModel.swift */; };
+		A11B22C33D44E55F66770005 /* NavigationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771005 /* NavigationPolicy.swift */; };
+		A11B22C33D44E55F66770006 /* SafariView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771006 /* SafariView.swift */; };
+		A11B22C33D44E55F66770007 /* OfflineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771007 /* OfflineView.swift */; };
+		A11B22C33D44E55F66770008 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771008 /* Theme.swift */; };
+		A11B22C33D44E55F66770009 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F66771009 /* AppConfig.swift */; };
+		A11B22C33D44E55F6677000A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F6677100A /* Assets.xcassets */; };
+		A11B22C33D44E55F6677000B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F6677100B /* PrivacyInfo.xcprivacy */; };
+		A11B22C33D44E55F6677000C /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F6677100C /* WebKit.framework */; };
+		A11B22C33D44E55F6677000D /* SafariServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A11B22C33D44E55F6677100D /* SafariServices.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A11B22C33D44E55F66771001 /* FairWindsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FairWindsApp.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771003 /* FairWindsWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FairWindsWebView.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771004 /* WebViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewModel.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771005 /* NavigationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationPolicy.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771006 /* SafariView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariView.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771007 /* OfflineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineView.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771008 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F66771009 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		A11B22C33D44E55F6677100A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A11B22C33D44E55F6677100B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A11B22C33D44E55F6677100C /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		A11B22C33D44E55F6677100D /* SafariServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SafariServices.framework; path = System/Library/Frameworks/SafariServices.framework; sourceTree = SDKROOT; };
+		A11B22C33D44E55F6677100E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A11B22C33D44E55F6677100F /* FairWinds.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FairWinds.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A11B22C33D44E55F66772001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11B22C33D44E55F6677000C /* WebKit.framework in Frameworks */,
+				A11B22C33D44E55F6677000D /* SafariServices.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A11B22C33D44E55F66773001 = {
+			isa = PBXGroup;
+			children = (
+				A11B22C33D44E55F66773002 /* FairWinds */,
+				A11B22C33D44E55F66773003 /* Frameworks */,
+				A11B22C33D44E55F66773004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A11B22C33D44E55F66773002 /* FairWinds */ = {
+			isa = PBXGroup;
+			children = (
+				A11B22C33D44E55F66771001 /* FairWindsApp.swift */,
+				A11B22C33D44E55F66771002 /* ContentView.swift */,
+				A11B22C33D44E55F66771003 /* FairWindsWebView.swift */,
+				A11B22C33D44E55F66771004 /* WebViewModel.swift */,
+				A11B22C33D44E55F66771005 /* NavigationPolicy.swift */,
+				A11B22C33D44E55F66771006 /* SafariView.swift */,
+				A11B22C33D44E55F66771007 /* OfflineView.swift */,
+				A11B22C33D44E55F66771008 /* Theme.swift */,
+				A11B22C33D44E55F66771009 /* AppConfig.swift */,
+				A11B22C33D44E55F6677100A /* Assets.xcassets */,
+				A11B22C33D44E55F6677100B /* PrivacyInfo.xcprivacy */,
+				A11B22C33D44E55F6677100E /* Info.plist */,
+			);
+			path = FairWinds;
+			sourceTree = "<group>";
+		};
+		A11B22C33D44E55F66773003 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A11B22C33D44E55F6677100C /* WebKit.framework */,
+				A11B22C33D44E55F6677100D /* SafariServices.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A11B22C33D44E55F66773004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A11B22C33D44E55F6677100F /* FairWinds.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A11B22C33D44E55F66774001 /* FairWinds */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A11B22C33D44E55F66775001 /* Build configuration list for PBXNativeTarget "FairWinds" */;
+			buildPhases = (
+				A11B22C33D44E55F66772002 /* Sources */,
+				A11B22C33D44E55F66772001 /* Frameworks */,
+				A11B22C33D44E55F66772003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FairWinds;
+			productName = FairWinds;
+			productReference = A11B22C33D44E55F6677100F /* FairWinds.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A11B22C33D44E55F66774002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					A11B22C33D44E55F66774001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = A11B22C33D44E55F66775002 /* Build configuration list for PBXProject "FairWinds" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A11B22C33D44E55F66773001;
+			productRefGroup = A11B22C33D44E55F66773004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A11B22C33D44E55F66774001 /* FairWinds */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A11B22C33D44E55F66772003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11B22C33D44E55F6677000A /* Assets.xcassets in Resources */,
+				A11B22C33D44E55F6677000B /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A11B22C33D44E55F66772002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11B22C33D44E55F66770001 /* FairWindsApp.swift in Sources */,
+				A11B22C33D44E55F66770002 /* ContentView.swift in Sources */,
+				A11B22C33D44E55F66770003 /* FairWindsWebView.swift in Sources */,
+				A11B22C33D44E55F66770004 /* WebViewModel.swift in Sources */,
+				A11B22C33D44E55F66770005 /* NavigationPolicy.swift in Sources */,
+				A11B22C33D44E55F66770006 /* SafariView.swift in Sources */,
+				A11B22C33D44E55F66770007 /* OfflineView.swift in Sources */,
+				A11B22C33D44E55F66770008 /* Theme.swift in Sources */,
+				A11B22C33D44E55F66770009 /* AppConfig.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A11B22C33D44E55F66776001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A11B22C33D44E55F66776002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A11B22C33D44E55F66776003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4WH54Y5LJG;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FairWinds/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Fair Winds";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
+				INFOPLIST_KEY_UIRequiresFullScreen = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hicanojr.fairwinds;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A11B22C33D44E55F66776004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4WH54Y5LJG;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FairWinds/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Fair Winds";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
+				INFOPLIST_KEY_UIRequiresFullScreen = NO;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hicanojr.fairwinds;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A11B22C33D44E55F66775001 /* Build configuration list for PBXNativeTarget "FairWinds" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11B22C33D44E55F66776003 /* Debug */,
+				A11B22C33D44E55F66776004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A11B22C33D44E55F66775002 /* Build configuration list for PBXProject "FairWinds" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11B22C33D44E55F66776001 /* Debug */,
+				A11B22C33D44E55F66776002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A11B22C33D44E55F66774002 /* Project object */;
+}
