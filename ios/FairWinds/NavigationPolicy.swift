@@ -8,7 +8,7 @@ enum NavigationDecision: Equatable {
 }
 
 enum NavigationPolicy {
-    /// Hosts that must stay inside the Fair Winds WebView, including Supabase Auth.
+    /// Hosts that must stay inside the Fair Winds WebView, including this project's Supabase Auth.
     static func staysInApp(_ url: URL) -> Bool {
         guard let scheme = url.scheme?.lowercased() else { return false }
         if scheme == "about" || scheme == "blob" || scheme == "data" {
@@ -20,10 +20,7 @@ enum NavigationPolicy {
         if host == AppConfig.appHost || host.hasSuffix(".\(AppConfig.appHost)") {
             return true
         }
-        if host == "supabase.co" || host.hasSuffix(".supabase.co") {
-            return true
-        }
-        if host == "supabase.com" || host.hasSuffix(".supabase.com") {
+        if host == AppConfig.supabaseHost {
             return true
         }
         return false

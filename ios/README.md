@@ -80,11 +80,12 @@ Do not commit signing certificates, provisioning profiles, `.p12` files, or App 
 ## What the wrapper does
 
 - Loads `https://following-seas.vercel.app` in a `WKWebView`.
-- Keeps `following-seas.vercel.app` and Supabase Auth hosts in the WebView.
+- Keeps `following-seas.vercel.app` and Fair Winds' own Supabase host (`otpqtikgbmubgbvdjpjr.supabase.co`) in the WebView.
 - Opens other `http`/`https` links, including `target="_blank"` job postings, in `SFSafariViewController`.
+- Saves Tracker CSV downloads to a temporary file and opens the iOS share sheet.
 - Supports pull-to-refresh and swipe back/forward.
 - Draws sailcloth (`#f7f5ef`) or navy (`#08182d`) behind the WebView so launch and overscroll do not flash white.
-- Shows an offline screen with **Retry** when the site cannot be reached.
+- Shows an offline screen with **Retry** when the first page load cannot reach the site. After the page has loaded, a brief network drop does not cover the WebView or force a reload.
 
 ## App icon
 

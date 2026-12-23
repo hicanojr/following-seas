@@ -65,10 +65,11 @@ struct FairWindsWebView: UIViewRepresentable {
         webView.underPageBackgroundColor = canvas
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         var model: WebViewModel
         weak var webView: WKWebView?
         var lastReloadToken = 0
+        private var downloadDestinations: [ObjectIdentifier: URL] = [:]
 
         init(model: WebViewModel) {
             self.model = model
@@ -107,6 +108,11 @@ struct FairWindsWebView: UIViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
+            if navigationAction.shouldPerformDownload {
+                decisionHandler(.download)
+                return
+            }
+
             guard let url = navigationAction.request.url else {
                 decisionHandler(.cancel)
                 return
@@ -133,11 +139,59 @@ struct FairWindsWebView: UIViewRepresentable {
 
         func webView(
             _ webView: WKWebView,
+            decidePolicyFor navigationResponse: WKNavigationResponse,
+            decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
+        ) {
+            if navigationResponse.canShowMIMEType {
+                decisionHandler(.allow)
+            } else {
+                decisionHandler(.download)
+            }
+        }
+
+        func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+            download.delegate = self
+        }
+
+        func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+            download.delegate = self
+        }
+
+        func download(
+            _ download: WKDownload,
+            decideDestinationUsing response: URLResponse,
+            suggestedFilename: String,
+            completionHandler: @escaping (URL?) -> Void
+        ) {
+            let destination = uniqueTemporaryURL(suggestedFilename: suggestedFilename)
+            downloadDestinations[ObjectIdentifier(download)] = destination
+            completionHandler(destination)
+        }
+
+        func downloadDidFinish(_ download: WKDownload) {
+            let destination = downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
+            guard let destination else { return }
+            presentShareSheet(for: destination)
+        }
+
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
+        }
+
+        func webView(
+            _ webView: WKWebView,
             createWebViewWith configuration: WKWebViewConfiguration,
             for navigationAction: WKNavigationAction,
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             // target=_blank and window.open land here with a nil target frame.
+            if navigationAction.shouldPerformDownload {
+                webView.startDownload(using: navigationAction.request) { download in
+                    download.delegate = self
+                }
+                return nil
+            }
+
             guard let url = navigationAction.request.url else { return nil }
             switch NavigationPolicy.decision(for: url) {
             case .allowInWebView:
@@ -213,6 +267,38 @@ struct FairWindsWebView: UIViewRepresentable {
             Task { @MainActor in
                 self.model.presentSafari(url)
             }
+        }
+
+        private func presentShareSheet(for fileURL: URL) {
+            DispatchQueue.main.async {
+                guard let webView = self.webView, let presenter = Self.presenter(from: webView) else { return }
+                let activity = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+                if let popover = activity.popoverPresentationController {
+                    popover.sourceView = webView
+                    popover.sourceRect = CGRect(
+                        x: webView.bounds.midX,
+                        y: webView.bounds.midY,
+                        width: 0,
+                        height: 0
+                    )
+                    popover.permittedArrowDirections = []
+                }
+                presenter.present(activity, animated: true)
+            }
+        }
+
+        private func uniqueTemporaryURL(suggestedFilename: String) -> URL {
+            let rawName = suggestedFilename.trimmingCharacters(in: .whitespacesAndNewlines)
+            let baseName = rawName.isEmpty ? "download" : rawName.replacingOccurrences(of: "/", with: "-")
+            let directory = FileManager.default.temporaryDirectory
+            var destination = directory.appendingPathComponent(baseName)
+            if FileManager.default.fileExists(atPath: destination.path) {
+                let stem = destination.deletingPathExtension().lastPathComponent
+                let ext = destination.pathExtension
+                let unique = ext.isEmpty ? "\(stem)-\(UUID().uuidString)" : "\(stem)-\(UUID().uuidString).\(ext)"
+                destination = directory.appendingPathComponent(unique)
+            }
+            return destination
         }
 
         private func presentAlert(
