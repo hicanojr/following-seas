@@ -17,6 +17,18 @@ export interface EvidenceRule {
 }
 
 const CERT_TOKENS = ["ASCP", "AMT", "AAB", "PMP", "CPHQ", "CPA", "SBB", "MLS", "MLT", "CLS"] as const;
+const CERT_TOKEN_RE: Record<(typeof CERT_TOKENS)[number], RegExp> = {
+  ASCP: /\bASCP\b/,
+  AMT: /\bAMT\b/,
+  AAB: /\bAAB\b/,
+  PMP: /\bPMP\b/,
+  CPHQ: /\bCPHQ\b/,
+  CPA: /\bCPA\b/,
+  SBB: /\bSBB\b/,
+  MLS: /\bMLS\b/,
+  MLT: /\bMLT\b/,
+  CLS: /\bCLS\b/,
+};
 
 const MASTER_ABBR: { token: RegExp; spelled: RegExp }[] = [
   { token: /\bMBA\b/, spelled: /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+business(?:\s+administration)?\b)/ },
@@ -83,18 +95,30 @@ export function withoutGeographicMd(text: string): string {
     .replace(/\bMD\s+\d{5}(?:-\d{4})?\b/g, "");
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function hasWord(text: string, word: string): boolean {
+  const haystack = text.toLowerCase();
+  const needle = word.toLowerCase();
+  if (!needle) return false;
+  let from = 0;
+  while (from <= haystack.length - needle.length) {
+    const at = haystack.indexOf(needle, from);
+    if (at < 0) return false;
+    const before = at === 0 || !/[A-Za-z0-9_]/.test(haystack[at - 1]);
+    const after = at + needle.length === haystack.length || !/[A-Za-z0-9_]/.test(haystack[at + needle.length]);
+    if (before && after) return true;
+    from = at + 1;
+  }
+  return false;
 }
 
-function tokensIn(text: string, tokens: readonly string[]): string[] {
-  return tokens.filter((token) => new RegExp(`\\b${escapeRegExp(token)}\\b`).test(text));
+function tokensIn(text: string, tokens: readonly (typeof CERT_TOKENS)[number][]): (typeof CERT_TOKENS)[number][] {
+  return tokens.filter((token) => CERT_TOKEN_RE[token].test(text));
 }
 
 function certificationSupported(claim: string, evidenceText: string): boolean {
   const claimed = tokensIn(claim, CERT_TOKENS);
   if (claimed.length === 0) return EVIDENCE_RULES.find((rule) => rule.id === "certification")!.evidence.test(evidenceText);
-  return claimed.every((token) => new RegExp(`\\b${escapeRegExp(token)}\\b`).test(evidenceText));
+  return claimed.every((token) => CERT_TOKEN_RE[token].test(evidenceText));
 }
 
 function namedMasterField(claim: string): string | null {
@@ -123,7 +147,7 @@ function fieldSupported(field: string, evidenceText: string): boolean {
   return (
     words.length > 0 &&
     /(?i:\bmaster(?:'|’)?s?\b)/.test(evidenceText) &&
-    words.every((word) => new RegExp(`\\b${escapeRegExp(word)}\\b`, "i").test(evidenceText))
+    words.every((word) => hasWord(evidenceText, word))
   );
 }
 
