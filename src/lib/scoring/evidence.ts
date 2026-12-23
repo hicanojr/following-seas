@@ -87,16 +87,88 @@ function sentenceCase(text: string): string {
 const CREDENTIAL_MD_SUFFIX =
   /\b(?:Dr\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-z'-]+)+,\s*MD\b(?!\s*\d{5})/g;
 
+/** Last tokens that mark a multi-word US place, not a person's surname. */
+const GEOGRAPHIC_PLACE_TAIL = new Set([
+  "acres",
+  "bay",
+  "beach",
+  "borough",
+  "camp",
+  "center",
+  "centre",
+  "chase",
+  "city",
+  "county",
+  "cove",
+  "creek",
+  "crossing",
+  "dale",
+  "estates",
+  "falls",
+  "farms",
+  "forest",
+  "fort",
+  "gardens",
+  "green",
+  "grove",
+  "hall",
+  "harbor",
+  "harbour",
+  "haven",
+  "heights",
+  "hill",
+  "hills",
+  "island",
+  "junction",
+  "lake",
+  "landing",
+  "manor",
+  "meadows",
+  "mills",
+  "mount",
+  "park",
+  "plains",
+  "point",
+  "port",
+  "ridge",
+  "river",
+  "shores",
+  "spring",
+  "springs",
+  "station",
+  "town",
+  "township",
+  "valley",
+  "view",
+  "village",
+  "woods",
+]);
+
+const GEOGRAPHIC_PLACE_PREFIX = /^(?:new|north|south|east|west|fort|mt|mount|lake|port|cape|san|los|las|el|saint|st)\b/i;
+
+/** True when "Silver Spring, MD" or a similar city/state phrase was captured as a name suffix. */
+function isGeographicMdPlace(credentialMatch: string): boolean {
+  const place = credentialMatch
+    .replace(/,\s*MD\b.*$/i, "")
+    .replace(/^(?:Dr\.?\s+)/i, "")
+    .trim();
+  const words = place.split(/\s+/).filter(Boolean);
+  if (words.length < 2) return false;
+  const last = words[words.length - 1].toLowerCase().replace(/[^a-z]/g, "");
+  return GEOGRAPHIC_PLACE_TAIL.has(last) || GEOGRAPHIC_PLACE_PREFIX.test(place);
+}
+
 /**
- * Drop geographic Maryland so "Baltimore, MD", "in MD", and "MD 21201" are not
- * read as a medical degree. A credential mention such as "MD required" stays.
- * Evidence may keep a name suffix such as "Jane Smith, MD".
+ * Drop geographic Maryland so "Baltimore, MD", "Silver Spring, MD", "in MD",
+ * and "MD 21201" are not read as a medical degree. A credential mention such as
+ * "MD required" stays. Evidence may keep a name suffix such as "Jane Smith, MD".
  */
 export function withoutGeographicMd(text: string, keepCredentialSuffix = false): string {
   const kept: string[] = [];
   let out = text;
   if (keepCredentialSuffix) {
     out = out.replace(CREDENTIAL_MD_SUFFIX, (match) => {
+      if (isGeographicMdPlace(match)) return match;
       kept.push(match);
       return `__MDCRED${kept.length - 1}__`;
     });
@@ -112,7 +184,10 @@ export function withoutGeographicMd(text: string, keepCredentialSuffix = false):
 }
 
 function withoutMsOffice(text: string): string {
-  return text.replace(/\bMS\s+(?:Office|Excel|Word|PowerPoint|Project|Teams|Outlook|Access)\b/gi, "");
+  return text.replace(
+    /\bMS\s+(?:Office|Excel|Word|PowerPoint|Project|Teams|Outlook|Access|Visio|SharePoint|365)\b/gi,
+    "",
+  );
 }
 
 function offersAlternatives(claim: string): boolean {
@@ -190,19 +265,22 @@ function fieldSupported(field: string, evidenceText: string): boolean {
 
 function masterSupported(claim: string, evidenceText: string): boolean {
   const evidence = withoutMsOffice(evidenceText);
+  const claimText = withoutMsOffice(claim);
   const evidenceRule = EVIDENCE_RULES.find((rule) => rule.id === "master")!;
-  const named = MASTER_ABBR.filter(({ token }) => token.test(claim));
+  const named = MASTER_ABBR.filter(({ token }) => token.test(claimText));
   if (named.length > 0) {
     const supported = ({ token, spelled }: { token: RegExp; spelled: RegExp }) => token.test(evidence) || spelled.test(evidence);
     return offersAlternatives(claim) ? named.some(supported) : named.every(supported);
   }
-  const field = namedMasterField(claim);
+  const field = namedMasterField(claimText);
   if (field) return fieldSupported(field, evidence);
   return evidenceRule.evidence.test(evidence);
 }
 
 function ruleClaimText(rule: EvidenceRule, text: string): string {
-  return rule.id === "doctoral" ? withoutGeographicMd(text) : text;
+  if (rule.id === "doctoral") return withoutGeographicMd(text);
+  if (rule.id === "master") return withoutMsOffice(text);
+  return text;
 }
 
 function ruleSupported(rule: EvidenceRule, item: string, evidenceText: string): boolean {

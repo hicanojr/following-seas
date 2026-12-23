@@ -135,6 +135,18 @@ describe("guardRequirementsMet", () => {
     expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
   });
 
+  it("does not treat multi-word place names with MD as credential evidence", () => {
+    expect(guardRequirementsMet(["MD required"], "Silver Spring, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "College Park, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "Chevy Chase, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "Ocean City, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "Jane Smith, MD").met).toEqual(["MD required"]);
+    expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Onsite in Silver Spring, MD"], "MBA").met).toEqual([
+      "Onsite in Silver Spring, MD",
+    ]);
+  });
+
   it("does not treat requirement prose as part of a named master's field", () => {
     expect(guardRequirementsMet(["Master of Nursing required"], "Master of Nursing").met).toEqual([
       "Master of Nursing required",
@@ -148,6 +160,32 @@ describe("guardRequirementsMet", () => {
 
   it("does not treat MS Office as a master's degree", () => {
     expect(guardRequirementsMet(["Master's degree"], "MS Office").unconfirmed).toHaveLength(1);
+  });
+
+  it("does not treat Microsoft MS product claims as a master's degree", () => {
+    for (const claim of [
+      "MS Office proficiency",
+      "MS Word",
+      "MS Excel",
+      "MS PowerPoint",
+      "MS Project",
+      "MS Access",
+      "MS Teams",
+      "MS Outlook",
+      "MS Visio",
+      "MS SharePoint",
+      "MS 365",
+    ]) {
+      expect(guardRequirementsMet([claim], "MBA").met).toEqual([claim]);
+      expect(guardRequirementsMet([claim], "").met).toEqual([claim]);
+    }
+    expect(guardRequirementsMet(["Master's degree"], "MS Visio").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master's degree"], "MS SharePoint").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master's degree"], "MS 365").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master's degree"], "BS, Biology").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Ability to do independent research"], "MBA").met).toEqual([
+      "Ability to do independent research",
+    ]);
   });
 
   it("does not let a generic MS confirm a named Master of Science specialty", () => {
