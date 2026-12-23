@@ -3,7 +3,10 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import Anthropic from "@anthropic-ai/sdk";
 import { resumeContentHash } from "@/lib/resume/hash";
+import { parseResumeText, resumeParseModel } from "@/lib/resume/parse";
+import { isParsedResume } from "@/lib/resume/parsed";
 import { parseQueryForm, queryFormInput } from "@/lib/queries/form";
 import { suggestProfiles } from "@/lib/onboarding/suggest-profiles";
 import { isAccent } from "@/lib/theme/accent";
@@ -45,7 +48,7 @@ export interface QueryFormState {
 
 const MAX_RESUME_CHARS = 80_000;
 
-/** Save the base resume. The text is the person's. The worker parses and embeds it later. */
+/** Save the base resume. The text is the person's. Saving parses it so suggestions can appear. */
 export async function saveResume(_prev: ResumeFormState, formData: FormData): Promise<ResumeFormState> {
   const s = await session();
   if ("error" in s) return { status: "error", message: s.error as string };
@@ -55,8 +58,14 @@ export async function saveResume(_prev: ResumeFormState, formData: FormData): Pr
   if (text.length > MAX_RESUME_CHARS) {
     return { status: "error", message: "That resume is too long to store. Shorten it and try again." };
   }
+  const hash = resumeContentHash(text);
+  const { data: existing } = await supabase
+    .from("resumes")
+    .select("content_hash, parsed")
+    .eq("user_id", userId)
+    .maybeSingle();
   const { error } = await supabase.from("resumes").upsert(
-    { user_id: userId, raw_text: text, content_hash: resumeContentHash(text) },
+    { user_id: userId, raw_text: text, content_hash: hash },
     { onConflict: "user_id" },
   );
   if (error) {
@@ -66,9 +75,40 @@ export async function saveResume(_prev: ResumeFormState, formData: FormData): Pr
       message: "Could not save the resume. If this install is new, run the latest database migration and try again.",
     };
   }
-  await audit(supabase, "resume_save", "resumes", userId, { chars: text.length });
+
+  const alreadyParsed =
+    existing?.content_hash === hash && isParsedResume(existing.parsed) && Object.keys(existing.parsed).length > 0;
+  let parsedNow = alreadyParsed;
+  if (!alreadyParsed) {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (apiKey) {
+      try {
+        const parsed = await parseResumeText(text, new Anthropic({ apiKey }), resumeParseModel());
+        const { error: parseError } = await supabase
+          .from("resumes")
+          .update({
+            parsed,
+            parsed_model: resumeParseModel(),
+            parsed_at: new Date().toISOString(),
+            content_hash: hash,
+          })
+          .eq("user_id", userId);
+        if (parseError) console.error("resume parse cache failed", parseError.message);
+        else parsedNow = true;
+      } catch (err) {
+        console.error("resume parse failed", err instanceof Error ? err.message : err);
+      }
+    }
+  }
+
+  await audit(supabase, "resume_save", "resumes", userId, { chars: text.length, parsed: parsedNow });
   refresh();
-  return { status: "saved", message: "Saved. The next JobSpy run parses it if the text changed, then reuses that JSON." };
+  return {
+    status: "saved",
+    message: parsedNow
+      ? "Saved and parsed. Profile suggestions can use this resume now. The next JobSpy run will embed it."
+      : "Saved. Parsing did not finish, so suggestions will appear after a later parse. The next JobSpy run can still parse and embed it.",
+  };
 }
 
 type Supabase = NonNullable<Awaited<ReturnType<typeof createClient>>>;

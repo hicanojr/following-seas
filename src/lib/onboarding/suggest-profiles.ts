@@ -30,7 +30,24 @@ function text(value: unknown): string | null {
 }
 
 function slug(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return value
+    .toLowerCase()
+    .replace(/\+/g, " plus ")
+    .replace(/#/g, " sharp ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function uniqueKey(base: string, used: Set<string>): string {
+  const root = base || "profile";
+  let key = root;
+  let n = 2;
+  while (used.has(key)) {
+    key = `${root}-${n}`;
+    n += 1;
+  }
+  used.add(key);
+  return key;
 }
 
 /** Experience titles in resume order, unique ignoring case. */
@@ -94,6 +111,7 @@ export function suggestProfiles(parsed: ParsedResume | null, existingNames: read
   }
 
   const out: SuggestedProfile[] = [];
+  const usedKeys = new Set<string>();
   for (const group of groups) {
     const primary = group.titles[0];
     const name = `${primary} search`;
@@ -104,7 +122,7 @@ export function suggestProfiles(parsed: ParsedResume | null, existingNames: read
     form.locations = location;
     // Credentials are plus factors, not must-haves; the person decides what is required.
     form.plus_factors = credentials.join("\n");
-    out.push({ key: slug(primary), name, basis: group.basis, form });
+    out.push({ key: uniqueKey(slug(primary), usedKeys), name, basis: group.basis, form });
     if (out.length >= MAX_SUGGESTIONS) break;
   }
   return out;

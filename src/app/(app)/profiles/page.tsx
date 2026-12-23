@@ -290,12 +290,12 @@ const SOURCE_LABEL: Record<string, string> = {
 
 function resumeStatus(row: { parsed_at: string | null; embedded_at: string | null } | null, error: boolean): string {
   if (error) return "Resume storage is not available until the latest database migration is applied.";
-  if (!row) return "No resume saved yet. The worker parses it once, then reuses that JSON.";
+  if (!row) return "No resume saved yet. Saving parses it once, then reuses that JSON.";
   if (row.parsed_at && row.embedded_at) {
     return "Parsed and embedded. Scoring sends only the closest postings, and keyword suggestions can appear on each job. Change the text to parse it again.";
   }
   if (row.parsed_at) return "Parsed and cached. The next JobSpy run will embed it. Change the text to parse it again.";
-  return "Saved. The next JobSpy run will parse it once and reuse that JSON until you change it.";
+  return "Saved. Parsing did not finish yet. Save again, or wait for the next JobSpy run, to parse it.";
 }
 
 async function ResumeCard() {
@@ -319,7 +319,7 @@ async function ResumeCard() {
         Base resume
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Paste your resume once. It is parsed into JSON on the next scheduled run and reused after that. Agents use only
+        Paste your resume once. Saving parses it into JSON so profile suggestions can appear right away. Agents use only
         what is written here and on your career facts. Nothing is sent to employers.
       </p>
       <ResumeForm rawText={error ? "" : String(data?.raw_text ?? "")} status={resumeStatus(row, Boolean(error))} />

@@ -91,6 +91,44 @@ describe("guardRequirementsMet", () => {
     expect(guardRequirementsMet(["P&L ownership"], "Managed department budget").met).toHaveLength(1);
     expect(guardRequirementsMet(["P&L ownership"], "Ran the lab").unconfirmed).toHaveLength(1);
   });
+
+  it("does not treat geographic MD as a doctoral claim or as doctoral evidence", () => {
+    expect(guardRequirementsMet(["Based in MD"], "MBA").met).toEqual(["Based in MD"]);
+    expect(guardRequirementsMet(["Onsite in Baltimore, MD"], "MBA").met).toEqual(["Onsite in Baltimore, MD"]);
+    expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "MD, University Hospital").met).toEqual(["MD required"]);
+  });
+
+  it("keeps bachelor abbreviations case-sensitive and spelled-out forms case-insensitive", () => {
+    expect(guardRequirementsMet(["bs preferred"], "MBA").met).toEqual(["bs preferred"]);
+    expect(guardRequirementsMet(["ba in passing"], "MBA").met).toEqual(["ba in passing"]);
+    expect(guardRequirementsMet(["BS in biology"], "MBA").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["BACHELOR'S DEGREE"], "BACHELOR of Science").met).toEqual(["BACHELOR'S DEGREE"]);
+  });
+
+  it("confirms spelled-out master and doctoral evidence regardless of case", () => {
+    expect(guardRequirementsMet(["Master's degree"], "MASTER OF SCIENCE").met).toEqual(["Master's degree"]);
+    expect(guardRequirementsMet(["Doctoral degree"], "DOCTORATE in chemistry").met).toEqual(["Doctoral degree"]);
+  });
+
+  it("requires the specific certification named in the claim", () => {
+    expect(guardRequirementsMet(["PMP certification"], "MLT(ASCP)").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["CPA certification"], "MLT(ASCP)").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MLT(ASCP)"], "MLT(ASCP)").met).toEqual(["MLT(ASCP)"]);
+    expect(guardRequirementsMet(["ASCP certification"], "MLT(ASCP)").met).toEqual(["ASCP certification"]);
+  });
+
+  it("does not let an MBA validate an unrelated named master's degree", () => {
+    expect(guardRequirementsMet(["Master of Public Health"], "MBA").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MPH"], "MBA").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MBA"], "MS, Biology").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master of Public Health"], "MPH, State University").met).toEqual([
+      "Master of Public Health",
+    ]);
+    expect(guardRequirementsMet(["Master's degree"], "MBA, University X").met).toEqual(["Master's degree"]);
+    expect(guardRequirementsMet(["Master of Science"], "Bachelor of Science").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["Master of Science"], "MS, Biology").met).toEqual(["Master of Science"]);
+  });
 });
 
 describe("evidenceText", () => {

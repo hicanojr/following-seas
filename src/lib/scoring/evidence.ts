@@ -16,18 +16,30 @@ export interface EvidenceRule {
   evidence: RegExp;
 }
 
+const CERT_TOKENS = ["ASCP", "AMT", "AAB", "PMP", "CPHQ", "CPA", "SBB", "MLS", "MLT", "CLS"] as const;
+
+const MASTER_ABBR: { token: RegExp; spelled: RegExp }[] = [
+  { token: /\bMBA\b/, spelled: /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+business(?:\s+administration)?\b)/ },
+  { token: /\bMPH\b/, spelled: /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+public\s+health\b)/ },
+  { token: /\bMHS\b/, spelled: /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+health\s+sciences?\b)/ },
+  { token: /\bMS\b|\bM\.S\./, spelled: /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+science\b)/ },
+];
+
+const MASTER_FIELD = /(?i:\bmaster(?:'|’)?s?\s+(?:of|in)\s+)([A-Za-z][A-Za-z0-9&/'’.\- ]{1,80})/;
+
 // Abbreviations are case-sensitive on purpose so "BS" and "MS" do not match ordinary words.
 export const EVIDENCE_RULES: readonly EvidenceRule[] = [
   {
     id: "bachelor",
-    claim: /\b(?:bachelor|baccalaureate)\b|\bB\.?S\.?c?\b|\bB\.?A\.?\b/i,
-    evidence: /\b(?:[Bb]achelor|[Bb]accalaureate)|\bBS\b|\bB\.S\.|\bBSc\b|\bBA\b|\bB\.A\./,
+    // Spelled-out forms stay case-insensitive; BS/BA/BSc stay case-sensitive.
+    claim: /(?i:\b(?:bachelor|baccalaureate)\b)|\bBS\b|\bB\.S\.?c?\.?\b|\bBSc\b|\bBA\b|\bB\.A\.?\b/,
+    evidence: /(?i:\b(?:bachelor|baccalaureate)\b)|\bBS\b|\bB\.S\.|\bBSc\b|\bBA\b|\bB\.A\./,
   },
   {
     id: "master",
     // Spelled-out forms are case-insensitive; MBA/MHS/MPH/MS stay case-sensitive.
     claim: /(?i:\bmaster(?:'|’)?s?\b)|\bMBA\b|\bMHS\b|\bMPH\b|\bMS\b/,
-    evidence: /\b[Mm]aster(?:'|’)?s?\b|\bMBA\b|\bMHS\b|\bMPH\b|\bMS\b|\bM\.S\./,
+    evidence: /(?i:\bmaster(?:'|’)?s?\b)|\bMBA\b|\bMHS\b|\bMPH\b|\bMS\b|\bM\.S\./,
   },
   {
     id: "doctoral",
@@ -35,7 +47,8 @@ export const EVIDENCE_RULES: readonly EvidenceRule[] = [
     // so ordinary words such as "do" and lowercase "md" are not treated as claims.
     claim:
       /(?i:\b(?:doctoral|doctorate|doctor of)\b|\bPh\.?\s?D\b|\bDCLS\b)|\bMD\b|\bM\.D\.?\b|\bDO\b|\bD\.O\.?\b/,
-    evidence: /\b(?:[Dd]octoral|[Dd]octorate|[Dd]octor of)\b|\bPh\.?\s?D\b|\bDCLS\b|\bMD\b|\bM\.D\.|\bDO\b|\bD\.O\./,
+    evidence:
+      /(?i:\b(?:doctoral|doctorate|doctor of)\b)|\bPh\.?\s?D\b|\bDCLS\b|\bMD\b|\bM\.D\.|\bDO\b|\bD\.O\./,
   },
   {
     id: "pl_budget",
@@ -59,6 +72,82 @@ function sentenceCase(text: string): string {
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 
+/**
+ * Drop geographic Maryland so "Baltimore, MD", "in MD", and "MD 21201" are not
+ * read as a medical degree. A credential mention such as "MD required" stays.
+ */
+export function withoutGeographicMd(text: string): string {
+  return text
+    .replace(/,\s*MD\b/g, ",")
+    .replace(/\b(?:in|from|near)\s+MD\b/gi, (match) => match.replace(/\s+MD\b/i, ""))
+    .replace(/\bMD\s+\d{5}(?:-\d{4})?\b/g, "");
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function tokensIn(text: string, tokens: readonly string[]): string[] {
+  return tokens.filter((token) => new RegExp(`\\b${escapeRegExp(token)}\\b`).test(text));
+}
+
+function certificationSupported(claim: string, evidenceText: string): boolean {
+  const claimed = tokensIn(claim, CERT_TOKENS);
+  if (claimed.length === 0) return EVIDENCE_RULES.find((rule) => rule.id === "certification")!.evidence.test(evidenceText);
+  return claimed.every((token) => new RegExp(`\\b${escapeRegExp(token)}\\b`).test(evidenceText));
+}
+
+function namedMasterField(claim: string): string | null {
+  const match = MASTER_FIELD.exec(claim);
+  if (!match) return null;
+  const field = match[1].replace(/[.,;:!?].*$/, "").trim();
+  if (!field || /^(?:degree|degrees)\b/i.test(field)) return null;
+  return field;
+}
+
+function fieldSupported(field: string, evidenceText: string): boolean {
+  const lower = field.toLowerCase();
+  if (/\bhealth\s+sciences?\b/.test(lower)) {
+    return /\bMHS\b/.test(evidenceText) || /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+health\s+sciences?\b)/.test(evidenceText);
+  }
+  if (/\bpublic\s+health\b/.test(lower)) {
+    return /\bMPH\b/.test(evidenceText) || /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+public\s+health\b)/.test(evidenceText);
+  }
+  if (/\bbusiness(?:\s+administration)?\b/.test(lower)) {
+    return /\bMBA\b/.test(evidenceText) || /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+business(?:\s+administration)?\b)/.test(evidenceText);
+  }
+  if (/\bscience\b/.test(lower)) {
+    return /\bMS\b|\bM\.S\./.test(evidenceText) || /(?i:\bmaster(?:'|’)?s?(?:\s+of|\s+in)?\s+science\b)/.test(evidenceText);
+  }
+  const words = lower.split(/\s+/).filter((word) => word.length > 2 && !["the", "and", "degree"].includes(word));
+  return (
+    words.length > 0 &&
+    /(?i:\bmaster(?:'|’)?s?\b)/.test(evidenceText) &&
+    words.every((word) => new RegExp(`\\b${escapeRegExp(word)}\\b`, "i").test(evidenceText))
+  );
+}
+
+function masterSupported(claim: string, evidenceText: string): boolean {
+  const evidenceRule = EVIDENCE_RULES.find((rule) => rule.id === "master")!;
+  for (const { token, spelled } of MASTER_ABBR) {
+    if (token.test(claim)) return token.test(evidenceText) || spelled.test(evidenceText);
+  }
+  const field = namedMasterField(claim);
+  if (field) return fieldSupported(field, evidenceText);
+  return evidenceRule.evidence.test(evidenceText);
+}
+
+function ruleClaimText(rule: EvidenceRule, text: string): string {
+  return rule.id === "doctoral" ? withoutGeographicMd(text) : text;
+}
+
+function ruleSupported(rule: EvidenceRule, item: string, evidenceText: string): boolean {
+  const evidence = rule.id === "doctoral" ? withoutGeographicMd(evidenceText) : evidenceText;
+  if (rule.id === "certification") return certificationSupported(item, evidence);
+  if (rule.id === "master") return masterSupported(item, evidence);
+  return rule.evidence.test(evidence);
+}
+
 export interface GuardResult {
   met: string[];
   unconfirmed: string[];
@@ -67,15 +156,15 @@ export interface GuardResult {
 /**
  * Split model-claimed requirements into those the evidence supports and those it
  * does not. An item with no verifiable claim passes through unchanged. An item
- * with a verifiable claim stays only if the evidence names at least one thing
- * of that kind. Empty evidence supports nothing.
+ * with a verifiable claim stays only if the evidence names the specific thing
+ * claimed. Empty evidence supports nothing.
  */
 export function guardRequirementsMet(items: readonly string[], evidenceText: string): GuardResult {
   const met: string[] = [];
   const unconfirmed: string[] = [];
   for (const item of items) {
-    const rules = EVIDENCE_RULES.filter((rule) => rule.claim.test(item));
-    const unsupported = rules.some((rule) => !rule.evidence.test(evidenceText));
+    const rules = EVIDENCE_RULES.filter((rule) => rule.claim.test(ruleClaimText(rule, item)));
+    const unsupported = rules.some((rule) => !ruleSupported(rule, item, evidenceText));
     if (unsupported) unconfirmed.push(`${NOT_CONFIRMED_PREFIX}${sentenceCase(item)}`);
     else met.push(item);
   }

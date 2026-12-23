@@ -139,7 +139,7 @@ export async function scoreOneJob(
   deps: Pick<ScoreJobsDeps, "client" | "model">,
   parsed: ParsedResume | null = null,
 ): Promise<ScoreResult> {
-  const pre = runPrechecks(job, profile, facts);
+  const pre = runPrechecks(job, profile, facts, parsed);
   if (pre.deal_breaker_hit) return screenedOutResult(pre);
   const modelScore = await callScoringModel(job, profile, facts, pre, { client: deps.client, model: deps.model }, parsed);
   return mergeResult(pre, modelScore, evidenceText(facts, parsed));
