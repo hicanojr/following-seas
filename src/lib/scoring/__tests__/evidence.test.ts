@@ -142,6 +142,10 @@ describe("guardRequirementsMet", () => {
     expect(guardRequirementsMet(["MD required"], "Ocean City, MD").unconfirmed).toHaveLength(1);
     expect(guardRequirementsMet(["MD required"], "Jane Smith, MD").met).toEqual(["MD required"]);
     expect(guardRequirementsMet(["MD required"], "Baltimore, MD").unconfirmed).toHaveLength(1);
+    expect(guardRequirementsMet(["MD required"], "Dr. Jane Hall, MD").met).toEqual(["MD required"]);
+    expect(guardRequirementsMet(["MD required"], "Jane Park, MD").met).toEqual(["MD required"]);
+    expect(guardRequirementsMet(["MD required"], "Jane Green, MD").met).toEqual(["MD required"]);
+    expect(guardRequirementsMet(["MD required"], "West Smith, MD").met).toEqual(["MD required"]);
     expect(guardRequirementsMet(["Onsite in Silver Spring, MD"], "MBA").met).toEqual([
       "Onsite in Silver Spring, MD",
     ]);

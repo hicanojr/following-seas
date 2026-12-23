@@ -87,75 +87,92 @@ function sentenceCase(text: string): string {
 const CREDENTIAL_MD_SUFFIX =
   /\b(?:Dr\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-z'-]+)+,\s*MD\b(?!\s*\d{5})/g;
 
-/** Last tokens that mark a multi-word US place, not a person's surname. */
-const GEOGRAPHIC_PLACE_TAIL = new Set([
-  "acres",
-  "bay",
-  "beach",
-  "borough",
-  "camp",
-  "center",
-  "centre",
-  "chase",
-  "city",
-  "county",
-  "cove",
-  "creek",
-  "crossing",
-  "dale",
-  "estates",
-  "falls",
-  "farms",
-  "forest",
-  "fort",
-  "gardens",
-  "green",
-  "grove",
-  "hall",
-  "harbor",
-  "harbour",
-  "haven",
-  "heights",
-  "hill",
-  "hills",
-  "island",
-  "junction",
-  "lake",
-  "landing",
-  "manor",
-  "meadows",
-  "mills",
-  "mount",
-  "park",
-  "plains",
-  "point",
-  "port",
-  "ridge",
-  "river",
-  "shores",
-  "spring",
-  "springs",
-  "station",
-  "town",
-  "township",
-  "valley",
-  "view",
-  "village",
-  "woods",
+/**
+ * Multi-word Maryland places that the credential-suffix pattern would otherwise
+ * keep as a person's name. Match the whole phrase so "Jane Park, MD" stays a
+ * credential while "Silver Spring, MD" does not.
+ */
+const KNOWN_MULTIWORD_MD_PLACES = new Set([
+  "aberdeen proving ground",
+  "andrews air force base",
+  "bel air",
+  "berwyn heights",
+  "brooklyn park",
+  "bryans road",
+  "camp springs",
+  "capitol heights",
+  "chesapeake beach",
+  "chesapeake city",
+  "chevy chase",
+  "college park",
+  "cottage city",
+  "district heights",
+  "eagle harbor",
+  "east new market",
+  "ellicott city",
+  "forest heights",
+  "forest hill",
+  "fort meade",
+  "fort washington",
+  "friendship heights",
+  "glen burnie",
+  "glen echo",
+  "havre de grace",
+  "hillcrest heights",
+  "hunt valley",
+  "indian head",
+  "joint base andrews",
+  "kent island",
+  "landover hills",
+  "langley park",
+  "lexington park",
+  "linthicum heights",
+  "loch lynn heights",
+  "marlow heights",
+  "maryland city",
+  "middle river",
+  "mount airy",
+  "mount rainier",
+  "mountain lake park",
+  "national harbor",
+  "new carrollton",
+  "new market",
+  "north beach",
+  "north east",
+  "north laurel",
+  "ocean city",
+  "ocean pines",
+  "owings mills",
+  "oxon hill",
+  "perry hall",
+  "pocomoke city",
+  "port deposit",
+  "prince frederick",
+  "princess anne",
+  "riverdale park",
+  "rising sun",
+  "seat pleasant",
+  "severna park",
+  "silver spring",
+  "takoma park",
+  "temple hills",
+  "upper marlboro",
+  "white hall",
+  "white marsh",
+  "white plains",
 ]);
 
-const GEOGRAPHIC_PLACE_PREFIX = /^(?:new|north|south|east|west|fort|mt|mount|lake|port|cape|san|los|las|el|saint|st)\b/i;
+function normalizePlaceName(place: string): string {
+  return place.toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+}
 
-/** True when "Silver Spring, MD" or a similar city/state phrase was captured as a name suffix. */
+/** True when "Silver Spring, MD" or a similar known city/state phrase was captured as a name suffix. */
 function isGeographicMdPlace(credentialMatch: string): boolean {
   const place = credentialMatch
     .replace(/,\s*MD\b.*$/i, "")
     .replace(/^(?:Dr\.?\s+)/i, "")
     .trim();
-  const words = place.split(/\s+/).filter(Boolean);
-  if (words.length < 2) return false;
-  const last = words[words.length - 1].toLowerCase().replace(/[^a-z]/g, "");
-  return GEOGRAPHIC_PLACE_TAIL.has(last) || GEOGRAPHIC_PLACE_PREFIX.test(place);
+  return KNOWN_MULTIWORD_MD_PLACES.has(normalizePlaceName(place));
 }
 
 /**
